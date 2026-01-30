@@ -1,0 +1,267 @@
+{
+    "version": "1.0",
+    "session": {
+        "historyEnabled": true,
+        "animationDuration": 10
+    },
+    "curses": [
+        {
+            "id": "random_champion",
+            "name": "Random Champion",
+            "tier": 1,
+            "icon": "/icons/random_champion.png",
+            "description": "Losowy champion dla całej drużyny",
+            "gameSettings": {
+                "forcedChampion": "TAJEMNICZY"
+            },
+            "enabled": true
+        },
+        {
+            "id": "force_champion",
+            "name": "Force Champion",
+            "tier": 1,
+            "icon": "/icons/force_champion.png",
+            "description": "Narzucony konkretny champion dla drużyny",
+            "gameSettings": {
+                "forcedChampion": "DOOM_SLAYER"
+            },
+            "enabled": true
+        },
+        {
+            "id": "map_curse",
+            "name": "Map Curse",
+            "tier": 1,
+            "icon": "/icons/map_curse.png",
+            "description": "Losowa mapa zamiast wybranej",
+            "gameSettings": {
+                "external": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "instagib_curse",
+            "name": "Instagib Curse",
+            "tier": 1,
+            "icon": "/icons/instagib_curse.png",
+            "description": "Tryb natychmiastowej śmierci - jeden strzał = kill",
+            "gameSettings": {
+                "instagibWeapons": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "sound_curse",
+            "name": "Sound Curse",
+            "tier": 1,
+            "icon": "/icons/sound_curse.png",
+            "description": "Gracze muszą wyciszyć dźwięk gry",
+            "gameSettings": {
+                "external": true,
+                "honorSystem": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "crosshair_curse",
+            "name": "Crosshair Curse",
+            "tier": 1,
+            "icon": "/icons/crosshair_curse.png",
+            "description": "Gracze muszą wyłączyć celownik",
+            "gameSettings": {
+                "external": true,
+                "honorSystem": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "switch_champion",
+            "name": "Switch Champion",
+            "tier": 2,
+            "icon": "/icons/switch_champion.png",
+            "description": "Zamiana championów między drużynami",
+            "gameSettings": {
+                "external": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "bienias_curse",
+            "name": "Bienias Curse",
+            "tier": 2,
+            "icon": "/icons/bienias_curse.png",
+            "description": "Bienias dołącza do jednej z drużyn zamiast gracza!",
+            "gameSettings": {
+                "external": true,
+                "specialPlayer": "BIENIAS"
+            },
+            "enabled": true
+        },
+        {
+            "id": "nail_curse",
+            "name": "Nail Curse",
+            "tier": 2,
+            "icon": "/icons/nail_curse.png",
+            "description": "Tylko Gwoździarka jako broń",
+            "gameSettings": {
+                "startingWeapon": "GWOŹDZIARKA"
+            },
+            "enabled": true
+        },
+        {
+            "id": "friendly_fire_curse",
+            "name": "Friendly Fire Curse",
+            "tier": 2,
+            "icon": "/icons/friendly_fire_curse.png",
+            "description": "Można strzelać do sojuszników - uważaj na team!",
+            "gameSettings": {
+                "friendlyFire": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "max_respawn_curse",
+            "name": "Max Respawn Curse",
+            "tier": 2,
+            "icon": "/icons/max_respawn_curse.png",
+            "description": "Nie można respawnować wcześniej - pełny timer",
+            "gameSettings": {
+                "external": true,
+                "honorSystem": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "no_armor_curse",
+            "name": "No Armor Curse",
+            "tier": 2,
+            "icon": "/icons/no_armor_curse.png",
+            "description": "Brak pancerzy na mapie",
+            "gameSettings": {
+                "armorSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "no_ammo_curse",
+            "name": "No Ammo Curse",
+            "tier": 2,
+            "icon": "/icons/no_ammo_curse.png",
+            "description": "Brak amunicji do zbierania na mapie",
+            "gameSettings": {
+                "ammoSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "no_health_curse",
+            "name": "No Health Curse",
+            "tier": 2,
+            "icon": "/icons/no_health_curse.png",
+            "description": "Brak apteczek na mapie",
+            "gameSettings": {
+                "healthSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "no_weapons_curse",
+            "name": "No Weapons Curse",
+            "tier": 3,
+            "icon": "/icons/no_weapons_curse.png",
+            "description": "Brak broni do zbierania na mapie",
+            "gameSettings": {
+                "weaponSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "no_abilities_curse",
+            "name": "No Abilities Curse",
+            "tier": 3,
+            "icon": "/icons/no_abilities_curse.png",
+            "description": "Zablokowane umiejętności championów",
+            "gameSettings": {
+                "abilitiesActive": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "power_curse",
+            "name": "Power Curse",
+            "tier": 3,
+            "icon": "/icons/power_curse.png",
+            "description": "Brak power-upów (Quad, Protection) na mapie",
+            "gameSettings": {
+                "powerupSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "rocket_only_curse",
+            "name": "Rocket Only Curse",
+            "tier": 3,
+            "icon": "/icons/rocket_only_curse.png",
+            "description": "Tylko Wyrzutnia Rakiet jako broń",
+            "gameSettings": {
+                "startingWeapon": "WYRZUTNIA_RAKIET"
+            },
+            "enabled": true
+        },
+        {
+            "id": "self_damage_curse",
+            "name": "Self Damage Curse",
+            "tier": 3,
+            "icon": "/icons/self_damage_curse.png",
+            "description": "Obrażenia od własnych ataków - rocket jump boli!",
+            "gameSettings": {
+                "selfDamage": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "lightning_only_curse",
+            "name": "Lightning Only Curse",
+            "tier": 3,
+            "icon": "/icons/lightning_only_curse.png",
+            "description": "Tylko Miotacz Błyskawic jako broń",
+            "gameSettings": {
+                "startingWeapon": "MIOTACZ_BŁYSKAWIC"
+            },
+            "enabled": true
+        },
+        {
+            "id": "ultimate_curse",
+            "name": "Ultimate Curse",
+            "tier": 4,
+            "icon": "/icons/ultimate_curse.png",
+            "description": "Połączenie 2 LOSOWYCH klątw - podwójny ból!",
+            "gameSettings": {
+                "combo": true,
+                "comboCount": 2
+            },
+            "enabled": true
+        },
+        {
+            "id": "duel_curse",
+            "name": "Duel Curse",
+            "tier": 4,
+            "icon": "/icons/duel_curse.png",
+            "description": "1v1 zamiast 2v2 - losowy gracz z każdej drużyny",
+            "gameSettings": {
+                "external": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "gauntlet_curse",
+            "name": "Gauntlet Curse",
+            "tier": 4,
+            "icon": "/icons/gauntlet_curse.png",
+            "description": "Tylko Rękawica - walka na pięści!",
+            "gameSettings": {
+                "startingWeapon": "RĘKAWICA"
+            },
+            "enabled": true
+        }
+    ]
+}

@@ -1,0 +1,122 @@
+import { writable, derived, get } from 'svelte/store';
+import type { Curse, CurseConfig, SessionHistory } from './types';
+
+// Main curse configuration store
+export const curseConfig = writable<CurseConfig | null>(null);
+
+// Session history - persisted to localStorage
+const storedHistory = typeof localStorage !== 'undefined'
+    ? localStorage.getItem('curseHistory')
+    : null;
+
+export const sessionHistory = writable<SessionHistory>({
+    drawnCurses: storedHistory ? JSON.parse(storedHistory).drawnCurses : []
+});
+
+// Subscribe to persist history
+sessionHistory.subscribe((value) => {
+    if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('curseHistory', JSON.stringify(value));
+    }
+});
+
+// Current drawn curse
+export const currentCurse = writable<Curse | null>(null);
+
+// Animation state
+export const isDrawing = writable<boolean>(false);
+export const isRevealing = writable<boolean>(false);
+
+// Derived: available curses (enabled and not in history)
+export const availableCurses = derived(
+    [curseConfig, sessionHistory],
+    ([$config, $history]) => {
+        if (!$config) return [];
+
+        const drawnIds = new Set($history.drawnCurses.map(d => d.curse.id));
+        return $config.curses.filter(c => c.enabled && !drawnIds.has(c.id));
+    }
+);
+
+// Actions
+export function loadConfig(config: CurseConfig) {
+    curseConfig.set(config);
+}
+
+export function drawCurse(): Curse | null {
+    const available = get(availableCurses);
+
+    if (available.length === 0) {
+        console.warn('No available curses to draw!');
+        return null;
+    }
+
+    // Use crypto for true randomness
+    const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % available.length;
+    const drawn = available[randomIndex];
+
+    // Handle Ultimate Curse (combo)
+    if (drawn.id === 'ultimate_curse') {
+        // Draw 2 additional curses
+        const othersAvailable = available.filter(c => c.id !== 'ultimate_curse');
+        if (othersAvailable.length >= 2) {
+            const indices = new Set<number>();
+            while (indices.size < 2) {
+                const idx = crypto.getRandomValues(new Uint32Array(1))[0] % othersAvailable.length;
+                indices.add(idx);
+            }
+            const comboCurses = Array.from(indices).map(i => othersAvailable[i]);
+
+            // Create a combo curse entry
+            const comboCurse: Curse = {
+                ...drawn,
+                description: `${comboCurses[0].name} + ${comboCurses[1].name}`,
+                gameSettings: {
+                    ...drawn.gameSettings,
+                    combo: true
+                }
+            };
+
+            currentCurse.set(comboCurse);
+            addToHistory(comboCurse);
+            return comboCurse;
+        }
+    }
+
+    currentCurse.set(drawn);
+    addToHistory(drawn);
+    return drawn;
+}
+
+function addToHistory(curse: Curse) {
+    sessionHistory.update(h => ({
+        drawnCurses: [
+            ...h.drawnCurses,
+            {
+                curse,
+                timestamp: Date.now()
+            }
+        ]
+    }));
+}
+
+export function toggleCurse(id: string, enabled: boolean) {
+    curseConfig.update(config => {
+        if (!config) return config;
+        return {
+            ...config,
+            curses: config.curses.map(c =>
+                c.id === id ? { ...c, enabled } : c
+            )
+        };
+    });
+}
+
+export function clearHistory() {
+    sessionHistory.set({ drawnCurses: [] });
+    currentCurse.set(null);
+}
+
+export function resetCurrentCurse() {
+    currentCurse.set(null);
+}
