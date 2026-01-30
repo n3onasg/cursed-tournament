@@ -93,16 +93,62 @@
 </svelte:head>
 
 <main class="container">
-  <!-- Background Effects -->
+  <!-- BLOOD & GORE EFFECTS -->
   <div class="bg-effects">
     <div class="fog"></div>
-    <div class="blood-drip"></div>
+
+    <!-- Kapiąca krew z góry -->
+    <div class="blood-drips">
+      <div class="blood-drip" style="--delay: 0s; --left: 5%;"></div>
+      <div class="blood-drip" style="--delay: 0.7s; --left: 15%;"></div>
+      <div class="blood-drip" style="--delay: 1.3s; --left: 25%;"></div>
+      <div class="blood-drip" style="--delay: 0.4s; --left: 35%;"></div>
+      <div class="blood-drip" style="--delay: 1.8s; --left: 45%;"></div>
+      <div class="blood-drip" style="--delay: 0.9s; --left: 55%;"></div>
+      <div class="blood-drip" style="--delay: 1.5s; --left: 65%;"></div>
+      <div class="blood-drip" style="--delay: 0.2s; --left: 75%;"></div>
+      <div class="blood-drip" style="--delay: 1.1s; --left: 85%;"></div>
+      <div class="blood-drip" style="--delay: 0.6s; --left: 95%;"></div>
+    </div>
+
+    <!-- Plamy krwi na ścianach -->
+    <div class="blood-splatters">
+      <div class="splatter splatter-1"></div>
+      <div class="splatter splatter-2"></div>
+      <div class="splatter splatter-3"></div>
+      <div class="splatter splatter-4"></div>
+      <div class="splatter splatter-5"></div>
+    </div>
+
+    <!-- Kałuże krwi na dole -->
+    <div class="blood-pools">
+      <div class="blood-pool" style="--left: 10%; --size: 150px;"></div>
+      <div class="blood-pool" style="--left: 40%; --size: 200px;"></div>
+      <div class="blood-pool" style="--left: 70%; --size: 120px;"></div>
+      <div class="blood-pool" style="--left: 90%; --size: 180px;"></div>
+    </div>
+
+    <!-- Pulsująca mgła krwi -->
+    <div class="blood-mist"></div>
+
+    <!-- Flesze krwi przy klikaniu -->
+    <div class="blood-flash" class:active={ritualClicks > 0}></div>
   </div>
 
-  <!-- Header -->
+  <!-- Czaszki w tle -->
+  <div class="skulls-bg">
+    <span class="skull" style="--x: 8%; --y: 20%;">💀</span>
+    <span class="skull" style="--x: 92%; --y: 15%;">💀</span>
+    <span class="skull" style="--x: 5%; --y: 75%;">☠️</span>
+    <span class="skull" style="--x: 95%; --y: 80%;">☠️</span>
+    <span class="skull" style="--x: 50%; --y: 5%;">🦴</span>
+  </div>
+
+  <!-- Header z krwawym tekstem -->
   <header>
-    <h1 class="title">CURSED TOURNAMENT</h1>
-    <p class="subtitle">Quake Champions 2v2</p>
+    <h1 class="title bloody-text">CURSED TOURNAMENT</h1>
+    <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
+    <div class="blood-underline"></div>
   </header>
 
   <!-- Ritual Circle -->
@@ -152,19 +198,25 @@
       class:active={$isRevealing || (!$isDrawing && $currentCurse)}
     >
       <div
-        class="curse-card"
+        class="curse-card gore-card"
         style="--tier-color: {getTierColor($currentCurse.tier)}"
       >
-        <div class="curse-tier">{getTierName($currentCurse.tier)}</div>
+        <!-- Krew na karcie -->
+        <div class="card-blood-drip"></div>
+        <div class="card-blood-splatter"></div>
+
+        <div class="curse-tier">💀 {getTierName($currentCurse.tier)} 💀</div>
         <div class="curse-icon">
           <img
-            src={$currentCurse.icon}
+            src={$currentCurse.icon || "/icons/default_curse.svg"}
             alt={$currentCurse.name}
-            onerror="this.src='/icons/default_curse.png'"
           />
         </div>
-        <h2 class="curse-name">{$currentCurse.name}</h2>
+        <h2 class="curse-name gore-text">{$currentCurse.name}</h2>
         <p class="curse-description">{$currentCurse.description}</p>
+
+        <!-- Płomienie pod kartą -->
+        <div class="card-flames">🔥</div>
       </div>
     </section>
   {/if}
@@ -244,6 +296,300 @@
     }
     to {
       background-position: 1000px 1000px;
+    }
+  }
+
+  /* === BLOOD DRIPS - Kapiąca krew z góry === */
+  .blood-drips {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .blood-drip {
+    position: absolute;
+    top: -20px;
+    left: var(--left);
+    width: 8px;
+    height: 0;
+    background: linear-gradient(180deg, #8b0000 0%, #ff0000 50%, #660000 100%);
+    border-radius: 0 0 50% 50%;
+    animation: drip 3s ease-in infinite;
+    animation-delay: var(--delay);
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+  }
+
+  @keyframes drip {
+    0% {
+      height: 0;
+      top: -20px;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    50% {
+      height: 100px;
+    }
+    100% {
+      height: 40px;
+      top: 100vh;
+      opacity: 0;
+    }
+  }
+
+  /* === BLOOD SPLATTERS - Plamy krwi === */
+  .blood-splatters {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .splatter {
+    position: absolute;
+    background: radial-gradient(
+      ellipse,
+      #8b0000 0%,
+      #660000 40%,
+      transparent 70%
+    );
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: splatterPulse 4s ease-in-out infinite alternate;
+  }
+
+  .splatter-1 {
+    top: 5%;
+    left: 3%;
+    width: 120px;
+    height: 80px;
+    transform: rotate(-15deg);
+  }
+  .splatter-2 {
+    top: 15%;
+    right: 5%;
+    width: 150px;
+    height: 100px;
+    transform: rotate(25deg);
+    animation-delay: 0.5s;
+  }
+  .splatter-3 {
+    bottom: 20%;
+    left: 8%;
+    width: 100px;
+    height: 70px;
+    transform: rotate(-30deg);
+    animation-delay: 1s;
+  }
+  .splatter-4 {
+    bottom: 10%;
+    right: 10%;
+    width: 180px;
+    height: 90px;
+    transform: rotate(10deg);
+    animation-delay: 1.5s;
+  }
+  .splatter-5 {
+    top: 40%;
+    left: 2%;
+    width: 80px;
+    height: 60px;
+    transform: rotate(-45deg);
+    animation-delay: 2s;
+  }
+
+  @keyframes splatterPulse {
+    from {
+      opacity: 0.4;
+      filter: brightness(0.8);
+    }
+    to {
+      opacity: 0.7;
+      filter: brightness(1.2);
+    }
+  }
+
+  /* === BLOOD POOLS - Kałuże krwi na dole === */
+  .blood-pools {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100px;
+  }
+
+  .blood-pool {
+    position: absolute;
+    bottom: 0;
+    left: var(--left);
+    width: var(--size);
+    height: 30px;
+    background: radial-gradient(
+      ellipse at center,
+      #660000 0%,
+      #440000 50%,
+      transparent 80%
+    );
+    border-radius: 50%;
+    animation: poolSpread 8s ease-in-out infinite alternate;
+    box-shadow: 0 0 30px rgba(102, 0, 0, 0.5);
+  }
+
+  @keyframes poolSpread {
+    from {
+      transform: scaleX(0.9);
+      opacity: 0.7;
+    }
+    to {
+      transform: scaleX(1.1);
+      opacity: 1;
+    }
+  }
+
+  /* === BLOOD MIST - Pulsująca mgła krwi === */
+  .blood-mist {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(139, 0, 0, 0.15) 0%,
+      transparent 60%
+    );
+    animation: mistPulse 5s ease-in-out infinite;
+  }
+
+  @keyframes mistPulse {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.05);
+    }
+  }
+
+  /* === BLOOD FLASH - Flesze przy kliknięciu === */
+  .blood-flash {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      circle at center,
+      rgba(255, 0, 0, 0.3) 0%,
+      transparent 50%
+    );
+    opacity: 0;
+    transition: opacity 0.1s ease-out;
+  }
+
+  .blood-flash.active {
+    animation: flashBlood 0.3s ease-out;
+  }
+
+  @keyframes flashBlood {
+    0% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* === SKULLS BACKGROUND - Czaszki w tle === */
+  .skulls-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .skull {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    font-size: 3rem;
+    opacity: 0.15;
+    filter: grayscale(100%) brightness(0.5);
+    animation: skullFloat 10s ease-in-out infinite;
+  }
+
+  .skull:nth-child(2) {
+    animation-delay: 2s;
+  }
+  .skull:nth-child(3) {
+    animation-delay: 4s;
+  }
+  .skull:nth-child(4) {
+    animation-delay: 6s;
+  }
+  .skull:nth-child(5) {
+    animation-delay: 8s;
+  }
+
+  @keyframes skullFloat {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-20px) rotate(5deg);
+    }
+  }
+
+  /* === BLOODY TEXT - Krwawy tekst === */
+  .bloody-text {
+    position: relative;
+  }
+
+  .bloody-text::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 20px;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(139, 0, 0, 0.5) 100%
+    );
+    filter: blur(5px);
+  }
+
+  .blood-underline {
+    width: 300px;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #8b0000,
+      #ff0000,
+      #8b0000,
+      transparent
+    );
+    margin: 1rem auto 0;
+    border-radius: 2px;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+    animation: underlinePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes underlinePulse {
+    0%,
+    100% {
+      opacity: 0.7;
+      transform: scaleX(0.95);
+    }
+    50% {
+      opacity: 1;
+      transform: scaleX(1.05);
     }
   }
 
@@ -546,5 +892,118 @@
     color: #aa0000;
     border-color: #aa0000;
     background: rgba(170, 0, 0, 0.1);
+  }
+
+  /* === GORE CARD - Efekty krwi na karcie klątwy === */
+  .gore-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-blood-drip {
+    position: absolute;
+    top: 0;
+    left: 20%;
+    width: 6px;
+    height: 0;
+    background: linear-gradient(180deg, #8b0000 0%, #ff0000 100%);
+    border-radius: 0 0 50% 50%;
+    animation: cardDrip 4s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+  }
+
+  .card-blood-drip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 30px;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(180deg, #8b0000 0%, #660000 100%);
+    border-radius: 0 0 50% 50%;
+    animation: cardDrip 4s ease-in-out infinite 1s;
+  }
+
+  @keyframes cardDrip {
+    0% {
+      height: 0;
+    }
+    50% {
+      height: 60px;
+    }
+    100% {
+      height: 30px;
+      opacity: 0;
+    }
+  }
+
+  .card-blood-splatter {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(
+      ellipse,
+      rgba(139, 0, 0, 0.6) 0%,
+      transparent 70%
+    );
+    border-radius: 50%;
+    transform: rotate(45deg);
+    animation: splatterGlow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes splatterGlow {
+    from {
+      opacity: 0.5;
+      filter: brightness(0.8);
+    }
+    to {
+      opacity: 0.8;
+      filter: brightness(1.3);
+    }
+  }
+
+  /* Płomienie pod kartą */
+  .card-flames {
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem;
+    filter: brightness(1.5);
+    animation: flameFlicker 0.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes flameFlicker {
+    from {
+      transform: translateX(-50%) scale(1);
+    }
+    to {
+      transform: translateX(-50%) scale(1.1);
+    }
+  }
+
+  /* Gore text effect */
+  .gore-text {
+    text-shadow:
+      0 0 10px var(--tier-color),
+      0 0 20px var(--tier-color),
+      2px 2px 4px #000;
+  }
+
+  /* === KRWAWE ELEMENTY HISTORII === */
+  .history-item::before {
+    content: "🩸";
+    font-size: 0.7rem;
+    margin-right: 0.3rem;
+  }
+
+  .history h3::before {
+    content: "☠️ ";
+  }
+
+  .history h3::after {
+    content: " ☠️";
   }
 </style>
