@@ -2,7 +2,18 @@ import { writable, derived, get } from 'svelte/store';
 import type { Curse, CurseConfig, SessionHistory } from './types';
 
 // Main curse configuration store
-export const curseConfig = writable<CurseConfig | null>(null);
+const storedConfig = typeof localStorage !== 'undefined'
+    ? localStorage.getItem('curseConfig')
+    : null;
+
+export const curseConfig = writable<CurseConfig | null>(storedConfig ? JSON.parse(storedConfig) : null);
+
+// Subscribe to persist config
+curseConfig.subscribe((value) => {
+    if (typeof localStorage !== 'undefined' && value) {
+        localStorage.setItem('curseConfig', JSON.stringify(value));
+    }
+});
 
 // Session history - persisted to localStorage
 const storedHistory = typeof localStorage !== 'undefined'
@@ -40,7 +51,29 @@ export const availableCurses = derived(
 
 // Actions
 export function loadConfig(config: CurseConfig) {
-    curseConfig.set(config);
+    // Only set if not already loaded from storage, or merging?
+    // For now, if we have stored config, we might want to prioritize it OR prioritize server config but keep user settings.
+    // Let's assume server config is "default" and local overrides.
+    // But simplified: If store is null (first run), load from JSON.
+    curseConfig.update(current => {
+        if (!current) return config;
+        // If we have current, maybe we just want to ensure structure is correct? 
+        // For this bug fix, let's just respect what's in the store if it exists.
+        return current;
+    });
+}
+
+export function updateDuration(seconds: number) {
+    curseConfig.update(config => {
+        if (!config) return null;
+        return {
+            ...config,
+            session: {
+                ...config.session,
+                animationDuration: seconds
+            }
+        };
+    });
 }
 
 export function drawCurse(): Curse | null {

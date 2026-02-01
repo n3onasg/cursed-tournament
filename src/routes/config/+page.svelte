@@ -6,6 +6,7 @@
     loadConfig,
     toggleCurse,
     clearHistory,
+    updateDuration,
   } from "$lib/curseStore";
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
 
@@ -14,9 +15,20 @@
   onMount(async () => {
     const response = await fetch("/cursed_conf.json");
     const config: CurseConfig = await response.json();
+
+    // Config store handles merge logic now, so we just pass it
     loadConfig(config);
-    animationDuration = config.session.animationDuration;
+
+    // Subscribe to store to keep local var in sync if needed,
+    // OR just initialize local var from store
+    if ($curseConfig) {
+      animationDuration = $curseConfig.session.animationDuration;
+    }
   });
+
+  function handleDurationChange() {
+    updateDuration(animationDuration);
+  }
 
   function handleToggle(id: string, event: Event) {
     const target = event.target as HTMLInputElement;
@@ -92,8 +104,9 @@
         type="range"
         id="duration"
         min="3"
-        max="20"
+        max="30"
         bind:value={animationDuration}
+        on:change={handleDurationChange}
       />
       <span class="duration-value">{animationDuration}s</span>
     </div>
