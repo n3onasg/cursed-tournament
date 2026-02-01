@@ -100,13 +100,11 @@
     .carousel-window {
         width: 100vw;
         max-width: none;
-        height: 280px; /* Taller for square cards */
+        height: 280px;
         overflow: hidden;
         position: relative;
         left: 50%;
-        right: 50%;
-        margin-left: -50vw;
-        margin-right: -50vw;
+        transform: translateX(-50%);
         background: rgba(0, 0, 0, 0.6);
         border-top: 2px solid #330000;
         border-bottom: 2px solid #330000;
@@ -120,6 +118,7 @@
             black 95%,
             transparent 100%
         );
+        flex-shrink: 0;
     }
 
     .carousel-strip {
