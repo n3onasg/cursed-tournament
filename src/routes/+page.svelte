@@ -30,6 +30,9 @@
 
   function handleReset() {
     animationComplete = false;
+    isRevealing.set(false);
+    canDraw = true;
+    ritualClicks = 0;
     resetCurrentCurse();
   }
 
@@ -73,6 +76,12 @@
   });
 
   function handleRitualClick() {
+    // If revealing is done, this click acts as a reset (same as Accept Fate)
+    if ($isRevealing && animationComplete) {
+      handleReset();
+      return;
+    }
+
     if (!canDraw || $isDrawing) return;
 
     ritualClicks++;
@@ -150,13 +159,20 @@
     <RitualButton
       clicks={ritualClicks}
       threshold={ritualThreshold}
-      disabled={$isDrawing || $isRevealing || $availableCurses.length === 0}
+      disabled={$isDrawing || $availableCurses.length === 0}
       drawing={$isDrawing}
       on:click={handleRitualClick}
     >
       <div class="ritual-inner-content">
         {#if $isDrawing}
           <span class="skull-icon spinning">☠️</span>
+        {:else if $isRevealing && animationComplete}
+          <!-- Show Reset Icon/Text -->
+          <span
+            class="skull-icon pulse"
+            style="color: #ff0000; cursor: pointer;">↺</span
+          >
+          <span class="label">AGAIN?</span>
         {:else if $isRevealing}
           <span class="skull-icon pulse">👁️</span>
         {:else}
