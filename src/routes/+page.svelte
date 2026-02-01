@@ -102,29 +102,10 @@
     // We no longer manually cycle text here, CurseCarousel handles visual spinning
 
     // Wait for animation duration then set final result
+    // Wait for animation duration then set final result
     setTimeout(() => {
-      isDrawing.set(false); // Stop spinning flag (Carousel will react)
-      isRevealing.set(true);
-
-      drawCurse(); // Selects random curse and updates store
-
-      // GSAP Reveal Animation
-      gsap.fromTo(
-        ".curse-card",
-        { scale: 0.5, opacity: 0, rotationY: 180 },
-        {
-          scale: 1,
-          opacity: 1,
-          rotationY: 0,
-          duration: 1.2,
-          ease: "back.out(1.7)",
-        },
-      );
-
-      setTimeout(() => {
-        isRevealing.set(false);
-        canDraw = true;
-      }, 3000);
+      // Set the target curse. Carousel will react and perform stop animation.
+      drawCurse();
     }, duration * 1000);
   }
 
@@ -192,7 +173,9 @@
         spinning={$isDrawing}
         targetCurse={$currentCurse}
         on:complete={() => {
-          // Wait for user to interact
+          isDrawing.set(false);
+          isRevealing.set(true);
+          animationComplete = true;
         }}
       />
     </div>
