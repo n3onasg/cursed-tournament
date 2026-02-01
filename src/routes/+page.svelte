@@ -13,12 +13,18 @@
     resetCurrentCurse,
   } from "$lib/curseStore";
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
+  import RitualButton from "$lib/components/RitualButton.svelte";
+  import CurseCarousel from "$lib/components/CurseCarousel.svelte";
+  import type { PageData } from "./$types";
+
+  export let data: PageData;
 
   let ritualClicks = 0;
   let ritualThreshold = 10;
   let canDraw = true;
   let headerRef: HTMLElement;
   let ritualRef: HTMLElement;
+  let isFlashing = false;
 
   onMount(async () => {
     // Load curse configuration
@@ -64,14 +70,6 @@
 
     ritualClicks++;
 
-    // Visual feedback
-    const circle = document.querySelector(".ritual-circle");
-    if (circle) {
-      circle.classList.add("pulse");
-      gsap.to(circle, { scale: 1.1, duration: 0.1, yoyo: true, repeat: 1 });
-      setTimeout(() => circle.classList.remove("pulse"), 200);
-    }
-
     // Blood splash effect on click
     createBloodSplash();
 
@@ -81,12 +79,10 @@
   }
 
   function createBloodSplash() {
-    // Logic for adding temporary splash effect overlay could go here
-    const flash = document.querySelector(".blood-flash");
-    if (flash) {
-      flash.classList.add("active");
-      setTimeout(() => flash.classList.remove("active"), 150);
-    }
+    isFlashing = true;
+    setTimeout(() => {
+      isFlashing = false;
+    }, 150);
   }
 
   async function startDrawing() {
@@ -95,23 +91,15 @@
     ritualClicks = 0;
     resetCurrentCurse();
 
-    const duration = $curseConfig?.session.animationDuration || 10;
+    const duration = $curseConfig?.session.animationDuration || 5; // Use config or default
+    // We no longer manually cycle text here, CurseCarousel handles visual spinning
 
-    // Simulate curse cycling animation
-    const cycleInterval = setInterval(() => {
-      if ($availableCurses.length > 0) {
-        const randomIndex = Math.floor(Math.random() * $availableCurses.length);
-        currentCurse.set($availableCurses[randomIndex]);
-      }
-    }, 80); // Faster cycling
-
-    // After animation call
+    // Wait for animation duration then set final result
     setTimeout(() => {
-      clearInterval(cycleInterval);
-      isDrawing.set(false);
+      isDrawing.set(false); // Stop spinning flag (Carousel will react)
       isRevealing.set(true);
 
-      drawCurse();
+      drawCurse(); // Selects random curse and updates store
 
       // GSAP Reveal Animation
       gsap.fromTo(
@@ -151,10 +139,9 @@
 </svelte:head>
 
 <main class="container">
-  <!-- BLOOD & GORE EFFECTS (Keep existing ones but refined) -->
+  <!-- BLOOD & GORE EFFECTS -->
   <div class="bg-effects">
-    <div class="blood-flash"></div>
-    <!-- Mist handled by video overlay now, but we can keep subtle blood mist -->
+    <div class="blood-flash" class:active={isFlashing}></div>
     <div class="blood-mist"></div>
   </div>
 
@@ -169,55 +156,40 @@
     <div class="blood-underline"></div>
   </header>
 
-  <!-- Ritual Circle -->
-  <section class="ritual-section" bind:this={ritualRef}>
-    <button
-      class="ritual-circle"
-      class:drawing={$isDrawing}
-      class:revealing={$isRevealing}
-      on:click={handleRitualClick}
+  <!-- Control Section -->
+  <section class="control-section" bind:this={ritualRef}>
+    <!-- Using New Ritual Button -->
+    <RitualButton
+      clicks={ritualClicks}
+      threshold={ritualThreshold}
       disabled={$isDrawing || $isRevealing || $availableCurses.length === 0}
+      drawing={$isDrawing}
+      on:click={handleRitualClick}
     >
-      <div class="ritual-inner">
-        <div class="pentagram"></div>
-        {#if !$currentCurse && !$isDrawing}
-          <div class="ritual-content">
-            <span class="skull-icon">💀</span>
-            <span class="ritual-text">
-              {#if $availableCurses.length === 0}
-                BRAK KLĄTW
-              {:else}
-                SUMMON ({ritualThreshold - ritualClicks})
-              {/if}
-            </span>
-          </div>
-        {:else if $isDrawing}
-          <span class="ritual-text cycling glitch" data-text="LOSOWANIE..."
-            >LOSOWANIE...</span
-          >
+      <div class="ritual-inner-content">
+        {#if $isDrawing}
+          <span class="skull-icon spinning">☠️</span>
+        {:else if $isRevealing}
+          <span class="skull-icon pulse">👁️</span>
         {:else}
-          <span class="ritual-text glitch" data-text="OBJAWIONE">OBJAWIONE</span
-          >
+          <span class="counter">{ritualThreshold - ritualClicks}</span>
+          <span class="label">SACRIFICES</span>
         {/if}
       </div>
+    </RitualButton>
 
-      <!-- Energy Effects -->
-      <div class="energy-ring"></div>
-    </button>
-
-    <!-- Progress indicator -->
-    {#if ritualClicks > 0 && !$isDrawing}
-      <div class="progress-container">
-        <div
-          class="progress-fill"
-          style="width: {(ritualClicks / ritualThreshold) * 100}%"
-        ></div>
-      </div>
-    {/if}
+    <!-- Carousel Display (Visible when drawing or revealing) -->
+    <div class="carousel-wrapper" class:visible={$isDrawing || $isRevealing}>
+      <CurseCarousel
+        curses={$availableCurses}
+        spinning={$isDrawing}
+        targetCurse={$currentCurse}
+      />
+    </div>
   </section>
 
-  <!-- Curse Display -->
-  {#if $currentCurse}
+  <!-- Curse Display (Final Reveal Card) -->
+  {#if $currentCurse && !$isDrawing}
     <section
       class="curse-reveal"
       class:active={$isRevealing || (!$isDrawing && $currentCurse)}
@@ -266,8 +238,11 @@
   <!-- Navigation -->
   <nav>
     <a href="/config" class="nav-link glass-btn">⚙️ Konfiguracja</a>
-    {#if !$sessionHistory.username}
+    {#if !data.session}
       <a href="/login" class="nav-link glass-btn">👤 Zaloguj</a>
+    {:else}
+      <!-- Optional Logout or User Profile link -->
+      <span class="nav-info">Logged as {data.session.user.email}</span>
     {/if}
   </nav>
 </main>
@@ -324,9 +299,6 @@
     transition: opacity 0.1s;
     z-index: 100;
   }
-  .blood-flash.active {
-    opacity: 1;
-  }
 
   /* Header */
   header {
@@ -362,45 +334,22 @@
     border-radius: 50%;
   }
 
-  /* Ritual Section */
-  .ritual-section {
+  /* Control Section */
+  .control-section {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 1;
-    perspective: 1000px;
+    z-index: 10;
+    width: 100%;
   }
 
-  .ritual-circle {
-    width: 280px;
-    height: 280px;
-    border-radius: 50%;
-    border: 4px solid rgba(255, 0, 0, 0.5);
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(5px);
-    cursor: pointer;
-    position: relative;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 30px rgba(139, 0, 0, 0.3);
-    overflow: hidden;
-  }
-
-  .ritual-circle:hover:not(:disabled) {
-    transform: scale(1.1);
-    border-color: #ff0000;
-    box-shadow: 0 0 50px rgba(255, 0, 0, 0.6);
-  }
-
-  .ritual-inner {
-    z-index: 2;
+  .ritual-inner-content {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
   }
 
   .skull-icon {
@@ -410,31 +359,62 @@
     filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.5));
   }
 
-  .ritual-text {
-    font-family: "Cinzel", serif;
-    font-size: 1.2rem;
-    color: #ffcccc;
-    font-weight: bold;
-    text-shadow: 0 0 5px #ff0000;
+  .spinning {
+    animation: spinSkull 1s linear infinite;
   }
 
-  /* Progress Bar */
-  .progress-container {
-    width: 200px;
-    height: 6px;
-    background: rgba(50, 0, 0, 0.5);
-    border-radius: 3px;
+  @keyframes spinSkull {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .pulse {
+    animation: pulseSkull 1s infinite alternate;
+  }
+
+  @keyframes pulseSkull {
+    from {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(1.2);
+      opacity: 1;
+      text-shadow: 0 0 20px #ff0000;
+    }
+  }
+
+  .counter {
+    font-size: 4rem;
+    font-weight: 900;
+    color: #ff0000;
+    text-shadow: 0 0 20px #ff0000;
+    line-height: 1;
+  }
+
+  .label {
+    font-size: 1rem;
+    color: #aa0000;
+    letter-spacing: 0.2em;
+    margin-top: 0.5rem;
+  }
+
+  .carousel-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s;
+    pointer-events: none;
     margin-top: 2rem;
-    border: 1px solid rgba(139, 0, 0, 0.5);
-    position: relative;
-    overflow: hidden;
   }
 
-  .progress-fill {
-    height: 100%;
-    background: #ff0000;
-    box-shadow: 0 0 10px #ff0000;
-    transition: width 0.1s;
+  .carousel-wrapper.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 
   /* Curse Card */
@@ -544,5 +524,11 @@
     background: rgba(255, 255, 255, 0.2);
     border-color: #fff;
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  }
+
+  .nav-info {
+    color: #888;
+    margin-left: 1rem;
+    font-size: 0.9rem;
   }
 </style>
