@@ -58,7 +58,27 @@
             duration: 3,
             ease: "power4.out",
             onComplete: () => {
-                // Done
+                // Animate the specific winning card instance
+                if (carouselStrip && carouselStrip.children) {
+                    const winningElement = carouselStrip.children[
+                        targetIndexInStrip
+                    ] as HTMLElement;
+                    if (winningElement) {
+                        // Find the inner card to animate safely
+                        const innerCard =
+                            winningElement.querySelector(".mini-curse-card");
+                        if (innerCard) {
+                            gsap.to(innerCard, {
+                                scale: 1.3,
+                                zIndex: 100,
+                                boxShadow:
+                                    "0 0 50px var(--tier-color), 0 0 100px rgba(255,0,0,0.5)",
+                                duration: 0.5,
+                                ease: "back.out(1.7)",
+                            });
+                        }
+                    }
+                }
             },
         });
     }
