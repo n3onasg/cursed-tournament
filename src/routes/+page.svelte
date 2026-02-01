@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gsap } from "gsap";
+  import { fade } from "svelte/transition";
   import {
     curseConfig,
     currentCurse,
@@ -22,9 +23,15 @@
   let ritualClicks = 0;
   let ritualThreshold = 10;
   let canDraw = true;
+  let animationComplete = false;
   let headerRef: HTMLElement;
   let ritualRef: HTMLElement;
   let isFlashing = false;
+
+  function handleReset() {
+    animationComplete = false;
+    resetCurrentCurse();
+  }
 
   onMount(async () => {
     // Load curse configuration
@@ -184,38 +191,14 @@
         curses={$availableCurses}
         spinning={$isDrawing}
         targetCurse={$currentCurse}
+        on:complete={() => {
+          // Wait for user to interact
+        }}
       />
     </div>
   </section>
 
-  <!-- Curse Display (Final Reveal Card) -->
-  {#if $currentCurse && !$isDrawing}
-    <section
-      class="curse-reveal"
-      class:active={$isRevealing || (!$isDrawing && $currentCurse)}
-    >
-      <div
-        class="curse-card gore-card"
-        style="--tier-color: {getTierColor($currentCurse.tier)}"
-      >
-        <div class="curse-tier">💀 {getTierName($currentCurse.tier)} 💀</div>
-        <div class="curse-icon">
-          <img
-            src={$currentCurse.icon || "/icons/default_curse.svg"}
-            alt={$currentCurse.name}
-          />
-        </div>
-        <h2 class="curse-name glitch" data-text={$currentCurse.name}>
-          {$currentCurse.name}
-        </h2>
-        <p class="curse-description">{$currentCurse.description}</p>
-
-        <button class="accept-btn" on:click={resetCurrentCurse}
-          >ACCEPT FATE</button
-        >
-      </div>
-    </section>
-  {/if}
+  <!-- New Result Actions will be added here via next edit -->
 
   <!-- History -->
   {#if $sessionHistory.drawnCurses.length > 0}
@@ -417,62 +400,55 @@
     pointer-events: auto;
   }
 
-  /* Curse Card */
-  .curse-reveal {
+  /* Result Actions - Description and Button */
+  .result-actions {
     margin-top: 2rem;
     z-index: 10;
-  }
-
-  .curse-card {
-    background: rgba(10, 0, 0, 0.9);
-    border: 3px solid var(--tier-color);
-    border-radius: 4px;
-    padding: 2rem;
     text-align: center;
-    max-width: 400px;
-    box-shadow:
-      0 0 40px rgba(0, 0, 0, 0.8),
-      0 0 20px var(--tier-color);
-    backdrop-filter: blur(10px);
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+    width: 100%;
   }
 
-  .curse-tier {
-    color: var(--tier-color);
-    font-weight: bold;
-    margin-bottom: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-  }
-
-  .curse-name {
-    font-size: 2rem;
-    margin: 1rem 0;
+  .result-name {
+    font-size: 2.5rem;
     color: #fff;
     font-family: "Cinzel", serif;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 10px #ff0000;
   }
 
-  .curse-description {
+  .result-desc {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border: 1px solid #440000;
+  }
+
+  .result-desc p {
     color: #ccc;
-    line-height: 1.6;
-    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+    line-height: 1.5;
   }
 
   .accept-btn {
     background: transparent;
-    border: 1px solid var(--tier-color);
-    color: var(--tier-color);
-    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--tier-color, #ff0000);
+    color: var(--tier-color, #ff0000);
+    padding: 0.5rem 2rem;
     cursor: pointer;
     font-family: "Cinzel", serif;
+    font-size: 1.5rem;
     transition: all 0.2s;
     text-transform: uppercase;
+    letter-spacing: 2px;
   }
 
   .accept-btn:hover {
-    background: var(--tier-color);
+    background: var(--tier-color, #ff0000);
     color: #000;
-    box-shadow: 0 0 15px var(--tier-color);
+    box-shadow: 0 0 20px var(--tier-color, #ff0000);
   }
 
   /* History Panel */
