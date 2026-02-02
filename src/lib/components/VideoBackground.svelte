@@ -9,6 +9,18 @@
             videoElement.addEventListener("loadeddata", () => {
                 loaded = true;
             });
+
+            // Ensure video keeps playing even after DOM changes
+            const ensurePlayback = () => {
+                if (videoElement && videoElement.paused) {
+                    videoElement.play().catch(() => {});
+                }
+            };
+
+            // Check periodically that video is playing
+            const interval = setInterval(ensurePlayback, 1000);
+
+            return () => clearInterval(interval);
         }
     });
 </script>
