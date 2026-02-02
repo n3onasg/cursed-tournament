@@ -51,15 +51,21 @@ export const availableCurses = derived(
 
 // Actions
 export function loadConfig(config: CurseConfig) {
-    // Only set if not already loaded from storage, or merging?
-    // For now, if we have stored config, we might want to prioritize it OR prioritize server config but keep user settings.
-    // Let's assume server config is "default" and local overrides.
-    // But simplified: If store is null (first run), load from JSON.
     curseConfig.update(current => {
         if (!current) return config;
-        // If we have current, maybe we just want to ensure structure is correct? 
-        // For this bug fix, let's just respect what's in the store if it exists.
-        return current;
+        // Merge: keep user's curse enabled/disabled settings, but update session from server
+        return {
+            ...config,
+            session: {
+                ...config.session,
+                // Prefer stored animationDuration if user changed it, otherwise use config
+                animationDuration: current.session?.animationDuration ?? config.session.animationDuration
+            },
+            curses: config.curses.map(serverCurse => {
+                const storedCurse = current.curses.find(c => c.id === serverCurse.id);
+                return storedCurse ? { ...serverCurse, enabled: storedCurse.enabled } : serverCurse;
+            })
+        };
     });
 }
 

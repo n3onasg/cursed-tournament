@@ -1,8 +1,10 @@
 <script lang="ts">
-    import { onMount, afterUpdate } from "svelte";
+    import { onMount, afterUpdate, createEventDispatcher } from "svelte";
     import { gsap } from "gsap";
     import type { Curse } from "$lib/types";
     import { tierNames, tierColors } from "$lib/types";
+
+    const dispatch = createEventDispatcher();
 
     export let curses: Curse[] = [];
     export let targetCurse: Curse | null = null;
@@ -10,6 +12,7 @@
 
     let container: HTMLElement;
     let carouselStrip: HTMLElement;
+    let isBlurred = false;
 
     // Create a display set that loops visually
     $: displayCurses = [...curses, ...curses, ...curses, ...curses, ...curses];
@@ -26,13 +29,14 @@
 
     function startSpinning() {
         if (tween) tween.kill();
+        isBlurred = true;
 
-        // Infinite loop animation moving left
+        // Infinite loop animation moving left - SLOWER
         gsap.set(carouselStrip, { xPercent: 0 });
 
         tween = gsap.to(carouselStrip, {
             xPercent: -50,
-            duration: 2,
+            duration: 4, // Slower spin
             ease: "none",
             repeat: -1,
             modifiers: {
@@ -58,27 +62,9 @@
             duration: 3,
             ease: "power4.out",
             onComplete: () => {
-                // Animate the specific winning card instance
-                if (carouselStrip && carouselStrip.children) {
-                    const winningElement = carouselStrip.children[
-                        targetIndexInStrip
-                    ] as HTMLElement;
-                    if (winningElement) {
-                        // Find the inner card to animate safely
-                        const innerCard =
-                            winningElement.querySelector(".mini-curse-card");
-                        if (innerCard) {
-                            gsap.to(innerCard, {
-                                scale: 1.3,
-                                zIndex: 100,
-                                boxShadow:
-                                    "0 0 50px var(--tier-color), 0 0 100px rgba(255,0,0,0.5)",
-                                duration: 0.5,
-                                ease: "back.out(1.7)",
-                            });
-                        }
-                    }
-                }
+                isBlurred = false;
+                // Emit completion event - parent will handle spotlight
+                dispatch("complete");
             },
         });
     }
@@ -89,7 +75,11 @@
 </script>
 
 <div class="carousel-window" bind:this={container}>
-    <div class="carousel-strip" bind:this={carouselStrip}>
+    <div
+        class="carousel-strip"
+        class:blurred={isBlurred}
+        bind:this={carouselStrip}
+    >
         {#each displayCurses as curse, i}
             <div class="carousel-card-wrap">
                 <!-- Mini Curse Card Style -->
@@ -145,6 +135,11 @@
         display: flex;
         /* No gap, padding handled by wrap */
         transform: translateX(0);
+        transition: filter 0.3s ease;
+    }
+
+    .carousel-strip.blurred {
+        filter: blur(3px);
     }
 
     .carousel-card-wrap {

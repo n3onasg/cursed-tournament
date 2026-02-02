@@ -182,8 +182,11 @@
       </div>
     </RitualButton>
 
-    <!-- Carousel Display (Visible when drawing or revealing) -->
-    <div class="carousel-wrapper" class:visible={$isDrawing || $isRevealing}>
+    <!-- Carousel Display (Visible when drawing, hidden when spotlight active) -->
+    <div
+      class="carousel-wrapper"
+      class:visible={$isDrawing || ($isRevealing && !animationComplete)}
+    >
       <CurseCarousel
         curses={$availableCurses}
         spinning={$isDrawing}
@@ -197,7 +200,31 @@
     </div>
   </section>
 
-  <!-- New Result Actions will be added here via next edit -->
+  <!-- Spotlight Section (Visible after animation complete) -->
+  {#if animationComplete && $currentCurse}
+    <div class="spotlight-overlay" transition:fade={{ duration: 300 }}>
+      <div
+        class="spotlight-card"
+        style="--tier-color: {getTierColor($currentCurse.tier)}"
+      >
+        <div class="spotlight-tier">
+          💀 {getTierName($currentCurse.tier)} 💀
+        </div>
+        <div class="spotlight-icon">
+          {#if $currentCurse.icon}
+            <img src={$currentCurse.icon} alt={$currentCurse.name} />
+          {:else}
+            <span class="skull-char">💀</span>
+          {/if}
+        </div>
+        <div class="spotlight-name">{$currentCurse.name}</div>
+        <div class="spotlight-description">{$currentCurse.description}</div>
+        <button class="next-curse-btn" on:click={handleReset}>
+          🔄 Kolejna Klątwa
+        </button>
+      </div>
+    </div>
+  {/if}
 
   <!-- History -->
   {#if $sessionHistory.drawnCurses.length > 0}
@@ -505,5 +532,112 @@
     color: #888;
     margin-left: 1rem;
     font-size: 0.9rem;
+  }
+
+  /* === SPOTLIGHT OVERLAY === */
+  .spotlight-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .spotlight-card {
+    background: rgba(10, 5, 5, 0.98);
+    border: 3px solid var(--tier-color);
+    box-shadow:
+      0 0 50px var(--tier-color),
+      0 0 100px rgba(255, 0, 0, 0.3),
+      inset 0 0 30px rgba(0, 0, 0, 0.8);
+    padding: 3rem;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    animation: spotlightAppear 0.6s ease-out;
+  }
+
+  @keyframes spotlightAppear {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .spotlight-tier {
+    color: var(--tier-color);
+    font-size: 1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 1.5rem;
+  }
+
+  .spotlight-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spotlight-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 15px var(--tier-color));
+  }
+
+  .spotlight-icon .skull-char {
+    font-size: 5rem;
+  }
+
+  .spotlight-name {
+    font-family: "Cinzel", serif;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px var(--tier-color);
+    margin-bottom: 1rem;
+  }
+
+  .spotlight-description {
+    color: #aaa;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+  }
+
+  .next-curse-btn {
+    background: transparent;
+    border: 2px solid var(--tier-color, #ff0000);
+    color: var(--tier-color, #ff0000);
+    padding: 1rem 2.5rem;
+    cursor: pointer;
+    font-family: "Cinzel", serif;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .next-curse-btn:hover {
+    background: var(--tier-color, #ff0000);
+    color: #000;
+    box-shadow: 0 0 30px var(--tier-color, #ff0000);
+    transform: scale(1.05);
   }
 </style>
