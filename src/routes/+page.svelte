@@ -27,12 +27,14 @@
   let headerRef: HTMLElement;
   let ritualRef: HTMLElement;
   let isFlashing = false;
+  let carouselCurses: typeof $availableCurses = []; // Snapshot of curses for carousel
 
   function handleReset() {
     animationComplete = false;
     isRevealing.set(false);
     canDraw = true;
     ritualClicks = 0;
+    carouselCurses = []; // Clear snapshot
     resetCurrentCurse();
   }
 
@@ -107,13 +109,12 @@
     ritualClicks = 0;
     resetCurrentCurse();
 
-    const duration = $curseConfig?.session.animationDuration || 5; // Use config or default
-    // We no longer manually cycle text here, CurseCarousel handles visual spinning
+    // Snapshot curses BEFORE drawing to prevent mismatch
+    carouselCurses = [...$availableCurses];
 
-    // Wait for animation duration then set final result
-    // Wait for animation duration then set final result
+    const duration = $curseConfig?.session.animationDuration || 5;
+
     setTimeout(() => {
-      // Set the target curse. Carousel will react and perform stop animation.
       drawCurse();
     }, duration * 1000);
   }
@@ -188,7 +189,7 @@
       class:visible={$isDrawing || ($isRevealing && !animationComplete)}
     >
       <CurseCarousel
-        curses={$availableCurses}
+        curses={carouselCurses.length > 0 ? carouselCurses : $availableCurses}
         spinning={$isDrawing}
         targetCurse={$currentCurse}
         on:complete={() => {
