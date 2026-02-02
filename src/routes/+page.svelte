@@ -221,7 +221,7 @@
         <div class="spotlight-name">{$currentCurse.name}</div>
         <div class="spotlight-description">{$currentCurse.description}</div>
         <button class="next-curse-btn" on:click={handleReset}>
-          🔄 Kolejna Klątwa
+          ✅ Akceptujemy swój los
         </button>
       </div>
     </div>
