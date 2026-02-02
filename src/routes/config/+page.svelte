@@ -49,6 +49,43 @@
     return tierNames[tier] || "Unknown";
   }
 
+  let fileInput: HTMLInputElement;
+
+  function handleLoadCurses() {
+    fileInput?.click();
+  }
+
+  async function handleFileSelect(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const config: CurseConfig = JSON.parse(text);
+
+      // Validate structure
+      if (!config.curses || !Array.isArray(config.curses)) {
+        alert('Nieprawidłowa struktura pliku - brak tablicy "curses"');
+        return;
+      }
+
+      // Load the new config
+      loadConfig(config);
+
+      if (config.session?.animationDuration) {
+        animationDuration = config.session.animationDuration;
+      }
+
+      alert(`✅ Wczytano ${config.curses.length} klątw!`);
+    } catch (e) {
+      alert("❌ Błąd wczytywania pliku: " + (e as Error).message);
+    }
+
+    // Reset input
+    target.value = "";
+  }
+
   $: cursesByTier =
     $curseConfig?.curses.reduce(
       (acc, curse) => {
@@ -91,6 +128,17 @@
       </div>
       <button class="btn-danger" on:click={handleClearHistory}>
         🗑️ Wyczyść historię
+      </button>
+
+      <input
+        type="file"
+        accept=".json"
+        bind:this={fileInput}
+        on:change={handleFileSelect}
+        style="display: none;"
+      />
+      <button class="btn-primary" on:click={handleLoadCurses}>
+        📂 Wczytaj klątwy z pliku
       </button>
     </div>
   </section>
@@ -257,6 +305,22 @@
 
   .btn-danger:hover {
     background: #cc0000;
+  }
+
+  .btn-primary {
+    background: #1a4a1a;
+    color: #4ade80;
+    border: 1px solid #4ade80;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+
+  .btn-primary:hover {
+    background: #2a5a2a;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
   }
 
   /* Animation Settings */
