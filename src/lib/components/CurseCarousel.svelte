@@ -48,14 +48,44 @@
     function stopAtCurse(target: Curse) {
         if (tween) tween.kill();
 
-        const cardWidth = 240; // Updated width
+        const cardWidth = 240;
         const targetIndexInSource = curses.findIndex((c) => c.id === target.id);
-        const targetIndexInStrip = curses.length * 3 + targetIndexInSource;
+
+        // Get current position
+        const stripWidth = carouselStrip.scrollWidth;
+        const currentX = gsap.getProperty(carouselStrip, "x") as number;
+        const currentXPercent = gsap.getProperty(
+            carouselStrip,
+            "xPercent",
+        ) as number;
+
+        // Convert xPercent to pixels and add to x
+        const totalCurrentX = currentX + (currentXPercent / 100) * stripWidth;
+
+        // Reset xPercent and set current position as x
+        gsap.set(carouselStrip, { xPercent: 0, x: totalCurrentX });
 
         const containerWidth = container.clientWidth;
         const centerOffset = containerWidth / 2 - cardWidth / 2;
 
-        const finalX = -1 * (targetIndexInStrip * cardWidth) + centerOffset;
+        // Find target position - we want to land on the 3rd set of curses
+        const targetIndexInStrip = curses.length * 2 + targetIndexInSource;
+        const targetX = -1 * (targetIndexInStrip * cardWidth) + centerOffset;
+
+        // Calculate how much more we need to travel (always move left/negative)
+        let distanceToTarget = targetX - totalCurrentX;
+
+        // If we're already past the target, add another full loop
+        if (distanceToTarget > 0) {
+            distanceToTarget -= curses.length * cardWidth;
+        }
+
+        // Ensure we travel at least one full set for dramatic effect
+        if (Math.abs(distanceToTarget) < curses.length * cardWidth) {
+            distanceToTarget -= curses.length * cardWidth;
+        }
+
+        const finalX = totalCurrentX + distanceToTarget;
 
         gsap.to(carouselStrip, {
             x: finalX,
@@ -63,7 +93,6 @@
             ease: "power4.out",
             onComplete: () => {
                 isBlurred = false;
-                // Emit completion event - parent will handle spotlight
                 dispatch("complete");
             },
         });
