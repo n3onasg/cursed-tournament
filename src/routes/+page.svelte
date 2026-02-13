@@ -11,7 +11,9 @@
     availableCurses,
     loadConfig,
     drawCurse,
+    confirmCurse,
     resetCurrentCurse,
+    removeCurseFromHistory,
   } from "$lib/curseStore";
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
   import RitualButton from "$lib/components/RitualButton.svelte";
@@ -196,6 +198,7 @@
           isDrawing.set(false);
           isRevealing.set(true);
           animationComplete = true;
+          confirmCurse(); // Add to history AFTER animation completes
         }}
       />
     </div>
@@ -239,6 +242,11 @@
           >
             <span class="history-number">#{i + 1}</span>
             <span class="history-name">{entry.curse.name}</span>
+            <button
+              class="history-remove"
+              title="Cofnij klątwę"
+              on:click={() => removeCurseFromHistory(i)}>✖</button
+            >
           </div>
         {/each}
       </div>
@@ -500,7 +508,7 @@
 
   .history-item {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     padding: 0.5rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     color: #aaa;
@@ -509,6 +517,28 @@
   .history-item span:first-child {
     color: var(--tier-color);
     margin-right: 1rem;
+  }
+
+  .history-name {
+    flex: 1;
+  }
+
+  .history-remove {
+    background: none;
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    color: #aa0000;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    transition: all 0.3s;
+    margin-left: 0.5rem;
+  }
+
+  .history-remove:hover {
+    background: rgba(255, 0, 0, 0.2);
+    color: #ff4444;
+    border-color: #ff4444;
   }
 
   /* Buttons */

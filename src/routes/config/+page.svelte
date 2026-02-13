@@ -4,6 +4,7 @@
     curseConfig,
     sessionHistory,
     loadConfig,
+    forceLoadConfig,
     toggleCurse,
     clearHistory,
     updateDuration,
@@ -62,22 +63,44 @@
 
     try {
       const text = await file.text();
-      const config: CurseConfig = JSON.parse(text);
+      const raw = JSON.parse(text);
 
-      // Validate structure
-      if (!config.curses || !Array.isArray(config.curses)) {
+      // Validate basic structure
+      if (!raw.curses || !Array.isArray(raw.curses)) {
         alert('Nieprawidłowa struktura pliku - brak tablicy "curses"');
         return;
       }
 
-      // Load the new config
-      loadConfig(config);
+      // Normalize each curse to match the expected Curse interface
+      const normalizedCurses = raw.curses.map((c: any, i: number) => ({
+        id: c.id || `imported_${i}_${Date.now()}`,
+        name: c.name || `Klątwa ${i + 1}`,
+        tier: c.tier || 1,
+        icon: c.icon || "icons/default_curse.svg",
+        description: c.description || c.desc || "",
+        gameSettings: c.gameSettings || {},
+        enabled: c.enabled !== undefined ? c.enabled : true,
+      }));
 
-      if (config.session?.animationDuration) {
-        animationDuration = config.session.animationDuration;
+      // Build full config with defaults for missing session
+      const normalizedConfig: CurseConfig = {
+        version: raw.version || "1.0",
+        session: {
+          historyEnabled: raw.session?.historyEnabled ?? true,
+          animationDuration:
+            raw.session?.animationDuration ?? animationDuration,
+        },
+        curses: normalizedCurses,
+      };
+
+      // Force-replace config entirely (not merge)
+      forceLoadConfig(normalizedConfig);
+
+      if (normalizedConfig.session?.animationDuration) {
+        animationDuration = normalizedConfig.session.animationDuration;
       }
 
-      alert(`✅ Wczytano ${config.curses.length} klątw!`);
+      alert(`✅ Wczytano ${normalizedCurses.length} klątw!`);
     } catch (e) {
       alert("❌ Błąd wczytywania pliku: " + (e as Error).message);
     }

@@ -58,7 +58,6 @@ export function loadConfig(config: CurseConfig) {
             ...config,
             session: {
                 ...config.session,
-                // Prefer stored animationDuration if user changed it, otherwise use config
                 animationDuration: current.session?.animationDuration ?? config.session.animationDuration
             },
             curses: config.curses.map(serverCurse => {
@@ -67,6 +66,11 @@ export function loadConfig(config: CurseConfig) {
             })
         };
     });
+}
+
+// Force-replace entire config (used when loading from file)
+export function forceLoadConfig(config: CurseConfig) {
+    curseConfig.set(config);
 }
 
 export function updateDuration(seconds: number) {
@@ -96,7 +100,6 @@ export function drawCurse(): Curse | null {
 
     // Handle Ultimate Curse (combo)
     if (drawn.id === 'ultimate_curse') {
-        // Draw 2 additional curses
         const othersAvailable = available.filter(c => c.id !== 'ultimate_curse');
         if (othersAvailable.length >= 2) {
             const indices = new Set<number>();
@@ -106,7 +109,6 @@ export function drawCurse(): Curse | null {
             }
             const comboCurses = Array.from(indices).map(i => othersAvailable[i]);
 
-            // Create a combo curse entry
             const comboCurse: Curse = {
                 ...drawn,
                 description: `${comboCurses[0].name} + ${comboCurses[1].name}`,
@@ -117,14 +119,22 @@ export function drawCurse(): Curse | null {
             };
 
             currentCurse.set(comboCurse);
-            addToHistory(comboCurse);
+            // Do NOT add to history yet - wait for confirmCurse()
             return comboCurse;
         }
     }
 
     currentCurse.set(drawn);
-    addToHistory(drawn);
+    // Do NOT add to history yet - wait for confirmCurse()
     return drawn;
+}
+
+// Call this AFTER animation completes to add curse to history
+export function confirmCurse() {
+    const curse = get(currentCurse);
+    if (curse) {
+        addToHistory(curse);
+    }
 }
 
 function addToHistory(curse: Curse) {
@@ -158,4 +168,11 @@ export function clearHistory() {
 
 export function resetCurrentCurse() {
     currentCurse.set(null);
+}
+
+// Remove a specific curse from history (returns it to the drawing pool)
+export function removeCurseFromHistory(index: number) {
+    sessionHistory.update(h => ({
+        drawnCurses: h.drawnCurses.filter((_, i) => i !== index)
+    }));
 }
