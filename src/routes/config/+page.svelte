@@ -218,7 +218,7 @@
   <!-- History -->
   {#if $sessionHistory.drawnCurses.length > 0}
     <section class="section">
-      <h2>📜 Historia Sesji</h2>
+      <h2>📜 Wylosowane Klątwy</h2>
       <div class="history-full">
         {#each $sessionHistory.drawnCurses as entry, i}
           <div

@@ -242,7 +242,7 @@
   <!-- History -->
   {#if $sessionHistory.drawnCurses.length > 0}
     <section class="history glass-panel">
-      <h3>Historia Sesji</h3>
+      <h3>Wylosowane Klątwy</h3>
       <div class="history-list">
         {#each $sessionHistory.drawnCurses as entry, i}
           <div
