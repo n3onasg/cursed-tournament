@@ -18,6 +18,7 @@
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
   import RitualButton from "$lib/components/RitualButton.svelte";
   import CurseCarousel from "$lib/components/CurseCarousel.svelte";
+  import { soundEngine } from "$lib/soundEngine";
   import type { PageData } from "./$types";
 
   export let data: PageData;
@@ -90,6 +91,9 @@
 
     ritualClicks++;
 
+    // Sound effect - rising pitch click
+    soundEngine.ritualClick(ritualClicks, ritualThreshold);
+
     // Blood splash effect on click
     createBloodSplash();
 
@@ -115,6 +119,9 @@
     carouselCurses = [...$availableCurses];
 
     const duration = $curseConfig?.session.animationDuration || 5;
+
+    // Start spinning sound
+    soundEngine.startSpinning(duration);
 
     setTimeout(() => {
       drawCurse();
@@ -198,7 +205,9 @@
           isDrawing.set(false);
           isRevealing.set(true);
           animationComplete = true;
-          confirmCurse(); // Add to history AFTER animation completes
+          confirmCurse();
+          soundEngine.stopSpinning();
+          soundEngine.playReveal();
         }}
       />
     </div>
