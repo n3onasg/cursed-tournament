@@ -142,8 +142,7 @@
         height: 280px;
         overflow: hidden;
         position: relative;
-        left: 50%;
-        transform: translateX(-50%);
+        margin-left: calc(-50vw + 50%);
         background: rgba(0, 0, 0, 0.6);
         border-top: 2px solid #330000;
         border-bottom: 2px solid #330000;
