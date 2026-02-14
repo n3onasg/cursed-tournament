@@ -77,6 +77,20 @@ export function forceLoadConfig(config: CurseConfig) {
     curseConfig.set(configWithFlag);
 }
 
+// Reset to default server config
+export async function resetToDefault() {
+    try {
+        const response = await fetch('/cursed_conf.json');
+        const config: CurseConfig = await response.json();
+        // Clear customConfig flag and set fresh server config
+        curseConfig.set({ ...config, customConfig: false });
+        return true;
+    } catch (e) {
+        console.error('Failed to reset config:', e);
+        return false;
+    }
+}
+
 export function updateDuration(seconds: number) {
     curseConfig.update(config => {
         if (!config) return null;

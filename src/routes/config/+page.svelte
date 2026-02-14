@@ -8,6 +8,7 @@
     toggleCurse,
     clearHistory,
     updateDuration,
+    resetToDefault,
   } from "$lib/curseStore";
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
 
@@ -39,6 +40,24 @@
   function handleClearHistory() {
     if (confirm("Czy na pewno chcesz wyczyścić historię sesji?")) {
       clearHistory();
+    }
+  }
+
+  async function handleResetToDefault() {
+    if (
+      confirm(
+        "Czy na pewno chcesz przywrócić domyślny zestaw klątw? Obecna konfiguracja zostanie utracona.",
+      )
+    ) {
+      const ok = await resetToDefault();
+      if (ok) {
+        if ($curseConfig) {
+          animationDuration = $curseConfig.session.animationDuration;
+        }
+        alert("✅ Przywrócono domyślny zestaw klątw!");
+      } else {
+        alert("❌ Nie udało się załadować domyślnej konfiguracji.");
+      }
     }
   }
 
@@ -162,6 +181,9 @@
       />
       <button class="btn-primary" on:click={handleLoadCurses}>
         📂 Wczytaj klątwy z pliku
+      </button>
+      <button class="btn-warning" on:click={handleResetToDefault}>
+        🔄 Reset do domyślnych
       </button>
     </div>
   </section>
@@ -344,6 +366,22 @@
   .btn-primary:hover {
     background: #2a5a2a;
     box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+  }
+
+  .btn-warning {
+    background: #4a3a0a;
+    color: #fbbf24;
+    border: 1px solid #fbbf24;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+
+  .btn-warning:hover {
+    background: #5a4a1a;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
   }
 
   /* Animation Settings */
