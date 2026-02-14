@@ -52,6 +52,9 @@ export const availableCurses = derived(
 // Actions
 export function loadConfig(config: CurseConfig) {
     curseConfig.update(current => {
+        // If user loaded a custom config, don't overwrite it with server default
+        if (current?.customConfig) return current;
+
         if (!current) return config;
         // Merge: keep user's curse enabled/disabled settings, but update session from server
         return {
@@ -70,7 +73,8 @@ export function loadConfig(config: CurseConfig) {
 
 // Force-replace entire config (used when loading from file)
 export function forceLoadConfig(config: CurseConfig) {
-    curseConfig.set(config);
+    const configWithFlag = { ...config, customConfig: true };
+    curseConfig.set(configWithFlag);
 }
 
 export function updateDuration(seconds: number) {

@@ -131,11 +131,10 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%);
+        transform: translate(-50%, -50%) rotate(180deg);
         width: 80%;
         height: 80%;
-        /* Rotate so top point is up - the points calculation assumed correct orientation but checking visual */
-        /* M50 5 is top center. Correct. */
+        /* Rotate so top point is down (inverted) */
     }
 
     .bg-path {
@@ -173,11 +172,11 @@
 
     @keyframes pulse {
         from {
-            transform: translate(-50%, -50%) scale(1);
+            transform: translate(-50%, -50%) rotate(180deg) scale(1);
             filter: brightness(1);
         }
         to {
-            transform: translate(-50%, -50%) scale(1.05);
+            transform: translate(-50%, -50%) rotate(180deg) scale(1.05);
             filter: brightness(1.5);
         }
     }

@@ -35,6 +35,7 @@ export interface CurseConfig {
         animationDuration: number;
     };
     curses: Curse[];
+    customConfig?: boolean;
 }
 
 export interface SessionHistory {
