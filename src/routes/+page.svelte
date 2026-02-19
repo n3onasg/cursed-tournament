@@ -155,15 +155,10 @@
   <!-- Header -->
   <header bind:this={headerRef}>
     <img
-      src="/cursed turnament/loading_screen_quake_as3_i42.png"
-      alt="Quake Champions"
-      class="quake-logo"
+      src="/cursed turnament/Full_png_final-z-cieniem.png"
+      alt="Cursed Tournament"
+      class="header-logo"
     />
-    <div class="glitch-wrapper">
-      <h1 class="title glitch-title glitch" data-text="CURSED TOURNAMENT">
-        CURSED TOURNAMENT
-      </h1>
-    </div>
     <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
     <img
       src="/cursed turnament/lobby_lib_i47.png"
@@ -174,12 +169,6 @@
 
   <!-- Control Section -->
   <section class="control-section" bind:this={ritualRef}>
-    <!-- Hero Render Decoration -->
-    <img
-      src="/cursed turnament/Full_png_final-z-cieniem.png"
-      alt=""
-      class="hero-render"
-    />
     <!-- Using New Ritual Button -->
     <RitualButton
       clicks={ritualClicks}
@@ -355,16 +344,6 @@
     margin-top: 2rem;
   }
 
-  .title {
-    font-size: 4rem;
-    font-weight: 900;
-    /* Transparent text to show video glitch effect if needed, but here simple white/red gradient */
-    color: #fff;
-    text-shadow: 0 0 20px #ff0000;
-    margin-bottom: 0.5rem;
-    font-family: "MedievalSharp", cursive; /* Or custom font if available */
-  }
-
   .subtitle {
     font-size: 1.2rem;
     color: #aaa;
@@ -372,15 +351,16 @@
     text-transform: uppercase;
   }
 
-  /* === QUAKE LOGO === */
-  .quake-logo {
+  /* === HEADER LOGO === */
+  .header-logo {
     display: block;
-    margin: 0 auto 1rem auto;
-    width: 120px;
+    margin: 0 auto 0.5rem auto;
+    width: 420px;
+    max-width: 90%;
     height: auto;
     mix-blend-mode: lighten;
-    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.5));
-    animation: logoFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+    animation: logoFloat 5s ease-in-out infinite;
   }
 
   @keyframes logoFloat {
@@ -390,7 +370,7 @@
     }
     50% {
       transform: translateY(-6px);
-      filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.7));
+      filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.7));
     }
   }
 
@@ -429,39 +409,6 @@
     z-index: 10;
     width: 100%;
     position: relative;
-  }
-
-  /* === HERO RENDER === */
-  .hero-render {
-    position: absolute;
-    right: 2%;
-    bottom: 0;
-    width: 280px;
-    height: auto;
-    opacity: 0.12;
-    mix-blend-mode: lighten;
-    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.2));
-    pointer-events: none;
-    animation: heroFloat 8s ease-in-out infinite;
-    z-index: 0;
-  }
-
-  @keyframes heroFloat {
-    0%,
-    100% {
-      transform: translateY(0);
-      opacity: 0.12;
-    }
-    50% {
-      transform: translateY(-10px);
-      opacity: 0.18;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .hero-render {
-      display: none;
-    }
   }
 
   .ritual-inner-content {
