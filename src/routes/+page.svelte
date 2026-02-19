@@ -115,7 +115,6 @@
 
   function playPentagramAnimation() {
     canDraw = false;
-    ritualClicks = 0;
     isPentagramAnimating = true;
     // Force GIF reload by appending timestamp
     pentagramGifSrc = `/cursed turnament/ezgif-27caa207fa1f28cd-pentagram.gif?t=${Date.now()}`;
@@ -123,6 +122,7 @@
     // After GIF plays once (~7.7s), start the carousel drawing
     setTimeout(() => {
       isPentagramAnimating = false;
+      ritualClicks = 0;
       startDrawing();
     }, 7700);
   }
@@ -186,37 +186,41 @@
 
   <!-- Control Section -->
   <section class="control-section" bind:this={ritualRef}>
-    {#if isPentagramAnimating}
-      <!-- Pentagram GIF animation plays once -->
-      <div class="pentagram-animation">
-        <img
-          src={pentagramGifSrc}
-          alt="Pentagram Animation"
-          class="pentagram-gif"
-        />
+    {#if !$isDrawing && !($isRevealing && !animationComplete)}
+      <!-- Pentagram with optional GIF overlay -->
+      <div class="pentagram-container">
+        <RitualButton
+          clicks={ritualClicks}
+          threshold={ritualThreshold}
+          disabled={isPentagramAnimating ||
+            $isDrawing ||
+            $availableCurses.length === 0}
+          drawing={$isDrawing}
+          on:click={handleRitualClick}
+        >
+          <div class="ritual-inner-content">
+            {#if $isRevealing && animationComplete}
+              <span
+                class="skull-icon pulse"
+                style="color: #ff0000; cursor: pointer;">↺</span
+              >
+              <span class="label">AGAIN?</span>
+            {:else}
+              <span class="counter">{ritualClicks}</span>
+              <span class="label">SACRIFICES</span>
+            {/if}
+          </div>
+        </RitualButton>
+        {#if isPentagramAnimating}
+          <div class="pentagram-overlay">
+            <img
+              src={pentagramGifSrc}
+              alt="Pentagram Animation"
+              class="pentagram-gif"
+            />
+          </div>
+        {/if}
       </div>
-    {:else if !$isDrawing && !($isRevealing && !animationComplete)}
-      <!-- Pentagram visible when NOT drawing -->
-      <RitualButton
-        clicks={ritualClicks}
-        threshold={ritualThreshold}
-        disabled={$isDrawing || $availableCurses.length === 0}
-        drawing={$isDrawing}
-        on:click={handleRitualClick}
-      >
-        <div class="ritual-inner-content">
-          {#if $isRevealing && animationComplete}
-            <span
-              class="skull-icon pulse"
-              style="color: #ff0000; cursor: pointer;">↺</span
-            >
-            <span class="label">AGAIN?</span>
-          {:else}
-            <span class="counter">{ritualThreshold - ritualClicks}</span>
-            <span class="label">SACRIFICES</span>
-          {/if}
-        </div>
-      </RitualButton>
     {:else}
       <!-- Carousel replaces pentagram during drawing -->
       <div class="carousel-wrapper visible">
@@ -494,17 +498,31 @@
   }
 
   /* === PENTAGRAM ANIMATION === */
-  .pentagram-animation {
+  .pentagram-container {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .pentagram-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
     animation: pentagramFadeIn 0.5s ease-out;
   }
 
   .pentagram-gif {
-    width: 350px;
-    max-width: 90%;
-    height: auto;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
   }
 
