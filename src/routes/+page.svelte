@@ -154,17 +154,32 @@
 
   <!-- Header -->
   <header bind:this={headerRef}>
+    <img
+      src="/cursed turnament/loading_screen_quake_as3_i42.png"
+      alt="Quake Champions"
+      class="quake-logo"
+    />
     <div class="glitch-wrapper">
       <h1 class="title glitch-title glitch" data-text="CURSED TOURNAMENT">
         CURSED TOURNAMENT
       </h1>
     </div>
     <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
-    <div class="blood-underline"></div>
+    <img
+      src="/cursed turnament/lobby_lib_i47.png"
+      alt=""
+      class="graphic-separator"
+    />
   </header>
 
   <!-- Control Section -->
   <section class="control-section" bind:this={ritualRef}>
+    <!-- Hero Render Decoration -->
+    <img
+      src="/cursed turnament/Full_png_final-z-cieniem.png"
+      alt=""
+      class="hero-render"
+    />
     <!-- Using New Ritual Button -->
     <RitualButton
       clicks={ritualClicks}
@@ -232,7 +247,7 @@
         </div>
         <div class="spotlight-name">{$currentCurse.name}</div>
         <div class="spotlight-description">{$currentCurse.description}</div>
-        <button class="next-curse-btn" on:click={handleReset}>
+        <button class="next-curse-btn graphic-btn-red" on:click={handleReset}>
           ✅ Akceptujemy swój los
         </button>
       </div>
@@ -241,6 +256,11 @@
 
   <!-- History -->
   {#if $sessionHistory.drawnCurses.length > 0}
+    <img
+      src="/cursed turnament/lobby_lib_i4a.png"
+      alt=""
+      class="graphic-separator history-separator"
+    />
     <section class="history glass-panel">
       <h3>Wylosowane Klątwy</h3>
       <div class="history-list">
@@ -264,9 +284,9 @@
 
   <!-- Navigation -->
   <nav>
-    <a href="/config" class="nav-link glass-btn">⚙️ Konfiguracja</a>
+    <a href="/config" class="nav-link graphic-btn">⚙️ Konfiguracja</a>
     {#if !data.session}
-      <a href="/login" class="nav-link glass-btn">👤 Zaloguj</a>
+      <a href="/login" class="nav-link graphic-btn">👤 Zaloguj</a>
     {:else}
       <!-- Optional Logout or User Profile link -->
       <span class="nav-info">Logged as {data.session.user.email}</span>
@@ -352,13 +372,51 @@
     text-transform: uppercase;
   }
 
-  .blood-underline {
-    height: 4px;
+  /* === QUAKE LOGO === */
+  .quake-logo {
+    width: 180px;
+    height: auto;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.6))
+      drop-shadow(0 0 40px rgba(255, 50, 0, 0.3));
+    animation: logoFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes logoFloat {
+    0%,
+    100% {
+      transform: translateY(0);
+      filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.6))
+        drop-shadow(0 0 40px rgba(255, 50, 0, 0.3));
+    }
+    50% {
+      transform: translateY(-8px);
+      filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8))
+        drop-shadow(0 0 60px rgba(255, 50, 0, 0.5));
+    }
+  }
+
+  /* === GRAPHIC SEPARATOR === */
+  .graphic-separator {
     width: 100%;
-    background: linear-gradient(90deg, transparent, #ff0000, transparent);
-    box-shadow: 0 0 15px #ff0000;
-    margin-top: 1rem;
-    border-radius: 50%;
+    max-width: 500px;
+    height: auto;
+    margin-top: 1.2rem;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.4));
+    transition:
+      opacity 0.3s,
+      filter 0.3s;
+  }
+
+  .graphic-separator:hover {
+    opacity: 1;
+    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.7));
+  }
+
+  .history-separator {
+    margin-top: 2.5rem;
+    margin-bottom: -0.5rem;
   }
 
   /* Control Section */
@@ -370,6 +428,40 @@
     justify-content: center;
     z-index: 10;
     width: 100%;
+    position: relative;
+  }
+
+  /* === HERO RENDER === */
+  .hero-render {
+    position: absolute;
+    left: -5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 350px;
+    height: auto;
+    opacity: 0.25;
+    filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.3));
+    pointer-events: none;
+    animation: heroFloat 6s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes heroFloat {
+    0%,
+    100% {
+      transform: translateY(-50%) rotate(0deg);
+      opacity: 0.25;
+    }
+    50% {
+      transform: translateY(-53%) rotate(1deg);
+      opacity: 0.35;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .hero-render {
+      display: none;
+    }
   }
 
   .ritual-inner-content {
@@ -550,22 +642,45 @@
     border-color: #ff4444;
   }
 
-  /* Buttons */
-  .glass-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+  /* === GRAPHIC BUTTONS === */
+  .graphic-btn {
+    position: relative;
+    background: url("/cursed turnament/lobby_lib_ib3.png") center/contain
+      no-repeat;
+    border: none;
     color: #fff;
-    padding: 0.5rem 1rem;
+    padding: 0.8rem 2.5rem;
     text-decoration: none;
     transition: all 0.3s;
     display: inline-block;
     margin: 0 0.5rem;
+    font-family: "Cinzel", serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow:
+      0 0 8px rgba(0, 0, 0, 0.8),
+      0 1px 3px #000;
+    filter: drop-shadow(0 0 5px rgba(255, 50, 0, 0.3));
+    min-width: 180px;
+    text-align: center;
   }
 
-  .glass-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: #fff;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  .graphic-btn:hover {
+    filter: drop-shadow(0 0 15px rgba(255, 50, 0, 0.6)) brightness(1.2);
+    transform: scale(1.05);
+    color: #ffccaa;
+  }
+
+  .graphic-btn:active {
+    transform: scale(0.97);
+  }
+
+  .graphic-btn-red {
+    background: url("/cursed turnament/lobby_lib_ib6.png") center/contain
+      no-repeat;
+    min-width: 280px;
+    padding: 1rem 2.5rem;
   }
 
   .nav-info {
@@ -662,9 +777,8 @@
   }
 
   .next-curse-btn {
-    background: transparent;
-    border: 2px solid var(--tier-color, #ff0000);
-    color: var(--tier-color, #ff0000);
+    border: none;
+    color: #fff;
     padding: 1rem 2.5rem;
     cursor: pointer;
     font-family: "Cinzel", serif;
@@ -672,12 +786,15 @@
     text-transform: uppercase;
     letter-spacing: 2px;
     transition: all 0.3s ease;
+    text-shadow:
+      0 0 8px rgba(0, 0, 0, 0.8),
+      0 1px 3px #000;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.4));
   }
 
   .next-curse-btn:hover {
-    background: var(--tier-color, #ff0000);
-    color: #000;
-    box-shadow: 0 0 30px var(--tier-color, #ff0000);
+    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.7)) brightness(1.3);
+    color: #ffddcc;
     transform: scale(1.05);
   }
 </style>

@@ -1,0 +1,56 @@
+{
+    "version": "1.0",
+    "session": {
+        "historyEnabled": true,
+        "animationDuration": 10
+    },
+    "curses": [
+        {
+            "id": "przykladowa_klatwa_minor",
+            "name": "Przykładowa Klątwa Minor",
+            "tier": 1,
+            "icon": "/icons/default_curse.svg",
+            "description": "Opis co się dzieje po wylosowaniu tej klątwy — tier 1, łagodna",
+            "gameSettings": {
+                "external": true,
+                "honorSystem": true
+            },
+            "enabled": true
+        },
+        {
+            "id": "przykladowa_klatwa_major",
+            "name": "Przykładowa Klątwa Major",
+            "tier": 2,
+            "icon": "/icons/default_curse.svg",
+            "description": "Klątwa wymuszająca konkretnego championa — tier 2",
+            "gameSettings": {
+                "forcedChampion": "DOOM_SLAYER"
+            },
+            "enabled": true
+        },
+        {
+            "id": "przykladowa_klatwa_brutal",
+            "name": "Przykładowa Klątwa Brutal",
+            "tier": 3,
+            "icon": "/icons/default_curse.svg",
+            "description": "Brak pancerzy i apteczek — tier 3, poważne utrudnienie",
+            "gameSettings": {
+                "armorSpawns": false,
+                "healthSpawns": false
+            },
+            "enabled": true
+        },
+        {
+            "id": "przykladowa_klatwa_cursed_soul",
+            "name": "Przykładowa Klątwa Cursed Soul",
+            "tier": 4,
+            "icon": "/icons/default_curse.svg",
+            "description": "Combo 3 losowych klątw — tier 4, ekstremalnie trudna",
+            "gameSettings": {
+                "combo": true,
+                "comboCount": 3
+            },
+            "enabled": true
+        }
+    ]
+}
