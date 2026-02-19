@@ -507,33 +507,36 @@
 
   .pentagram-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -53%);
+    width: 250px;
+    height: 250px;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
+    overflow: visible;
     animation: pentagramFadeIn 0.5s ease-out;
+    pointer-events: none;
   }
 
   .pentagram-gif {
-    height: 100%;
+    height: 260px;
     width: auto;
-    max-width: 100%;
     object-fit: contain;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
+    mix-blend-mode: screen;
   }
 
   @keyframes pentagramFadeIn {
     from {
       opacity: 0;
-      transform: scale(0.7);
+      transform: translate(-50%, -53%) scale(0.7);
     }
     to {
       opacity: 1;
-      transform: scale(1);
+      transform: translate(-50%, -53%) scale(1);
     }
   }
 
