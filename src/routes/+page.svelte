@@ -160,11 +160,6 @@
       class="header-logo"
     />
     <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
-    <img
-      src="/cursed turnament/lobby_lib_i47.png"
-      alt=""
-      class="graphic-separator"
-    />
   </header>
 
   <!-- Control Section -->
@@ -295,7 +290,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem;
+    padding: 0.5rem 2rem 2rem 2rem;
     position: relative;
     /* Removed background color/gradient to let video show through */
   }
@@ -340,8 +335,8 @@
   header {
     text-align: center;
     z-index: 1;
-    margin-bottom: 3rem;
-    margin-top: 2rem;
+    margin-bottom: 1.5rem;
+    margin-top: 0.5rem;
   }
 
   .subtitle {
