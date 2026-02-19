@@ -156,6 +156,10 @@
   <header bind:this={headerRef}>
     <video autoplay muted loop playsinline class="header-logo">
       <source
+        src="/cursed turnament/Animacja_Płonącego_Logo_Na_Stronę.webm"
+        type="video/webm"
+      />
+      <source
         src="/cursed turnament/Animacja_Płonącego_Logo_Na_Stronę.mp4"
         type="video/mp4"
       />
@@ -354,7 +358,6 @@
     width: 500px;
     max-width: 95%;
     height: auto;
-    mix-blend-mode: multiply;
     filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.4));
   }
 

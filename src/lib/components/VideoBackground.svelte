@@ -162,10 +162,13 @@
     .bg-video {
         position: absolute;
         top: 0;
-        left: 0;
-        width: 100%;
+        left: 50%;
+        transform: translateX(-50%);
         height: 100%;
+        width: auto;
+        min-width: 100%;
         object-fit: cover;
+        object-position: center center;
         opacity: 0;
         transition: opacity 1.5s ease-in-out;
     }
