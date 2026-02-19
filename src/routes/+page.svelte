@@ -507,7 +507,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -51%);
+    transform: translate(-51.5%, -47.5%);
     width: 250px;
     height: 250px;
     display: flex;
@@ -520,7 +520,7 @@
   }
 
   .pentagram-gif {
-    height: 252px;
+    height: 272px;
     width: auto;
     object-fit: contain;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
@@ -530,11 +530,11 @@
   @keyframes pentagramFadeIn {
     from {
       opacity: 0;
-      transform: translate(-50%, -51%) scale(0.7);
+      transform: translate(-51.5%, -47.5%) scale(0.7);
     }
     to {
       opacity: 1;
-      transform: translate(-50%, -51%) scale(1);
+      transform: translate(-51.5%, -47.5%) scale(1);
     }
   }
 
