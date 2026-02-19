@@ -277,8 +277,9 @@
       <div class="history-list">
         {#each $sessionHistory.drawnCurses as entry, i}
           <div
-            class="history-item"
+            class="history-item has-tooltip"
             style="--tier-color: {getTierColor(entry.curse.tier)}"
+            data-tooltip={entry.curse.description}
           >
             <span class="history-number">#{i + 1}</span>
             <span class="history-name">{entry.curse.name}</span>
@@ -648,6 +649,65 @@
 
   .history-name {
     flex: 1;
+  }
+
+  /* === TOOLTIP === */
+  .has-tooltip {
+    position: relative;
+    cursor: default;
+  }
+
+  .has-tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    background: rgba(10, 5, 5, 0.96);
+    color: #ccc;
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--tier-color, #aa0000);
+    border-radius: 4px;
+    box-shadow:
+      0 0 12px rgba(255, 0, 0, 0.15),
+      0 4px 16px rgba(0, 0, 0, 0.6);
+    white-space: normal;
+    max-width: 320px;
+    min-width: 180px;
+    width: max-content;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+    z-index: 50;
+  }
+
+  .has-tooltip::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 2px);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--tier-color, #aa0000);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+    z-index: 51;
+  }
+
+  .has-tooltip:hover::after,
+  .has-tooltip:hover::before {
+    opacity: 1;
+    visibility: visible;
   }
 
   .history-remove {
