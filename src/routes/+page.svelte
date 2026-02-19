@@ -374,11 +374,12 @@
 
   /* === QUAKE LOGO === */
   .quake-logo {
-    width: 180px;
+    display: block;
+    margin: 0 auto 1rem auto;
+    width: 120px;
     height: auto;
-    margin-bottom: 1rem;
-    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.6))
-      drop-shadow(0 0 40px rgba(255, 50, 0, 0.3));
+    mix-blend-mode: lighten;
+    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.5));
     animation: logoFloat 4s ease-in-out infinite;
   }
 
@@ -386,32 +387,31 @@
     0%,
     100% {
       transform: translateY(0);
-      filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.6))
-        drop-shadow(0 0 40px rgba(255, 50, 0, 0.3));
     }
     50% {
-      transform: translateY(-8px);
-      filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8))
-        drop-shadow(0 0 60px rgba(255, 50, 0, 0.5));
+      transform: translateY(-6px);
+      filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.7));
     }
   }
 
   /* === GRAPHIC SEPARATOR === */
   .graphic-separator {
-    width: 100%;
-    max-width: 500px;
+    display: block;
+    margin: 1.2rem auto 0 auto;
+    width: 80%;
+    max-width: 400px;
     height: auto;
-    margin-top: 1.2rem;
-    opacity: 0.85;
-    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.4));
+    opacity: 0.7;
+    mix-blend-mode: lighten;
+    filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.3));
     transition:
       opacity 0.3s,
       filter 0.3s;
   }
 
   .graphic-separator:hover {
-    opacity: 1;
-    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.7));
+    opacity: 0.9;
+    filter: drop-shadow(0 0 12px rgba(255, 0, 0, 0.6));
   }
 
   .history-separator {
@@ -434,31 +434,31 @@
   /* === HERO RENDER === */
   .hero-render {
     position: absolute;
-    left: -5%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 350px;
+    right: 2%;
+    bottom: 0;
+    width: 280px;
     height: auto;
-    opacity: 0.25;
-    filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.3));
+    opacity: 0.12;
+    mix-blend-mode: lighten;
+    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.2));
     pointer-events: none;
-    animation: heroFloat 6s ease-in-out infinite;
+    animation: heroFloat 8s ease-in-out infinite;
     z-index: 0;
   }
 
   @keyframes heroFloat {
     0%,
     100% {
-      transform: translateY(-50%) rotate(0deg);
-      opacity: 0.25;
+      transform: translateY(0);
+      opacity: 0.12;
     }
     50% {
-      transform: translateY(-53%) rotate(1deg);
-      opacity: 0.35;
+      transform: translateY(-10px);
+      opacity: 0.18;
     }
   }
 
-  @media (max-width: 1200px) {
+  @media (max-width: 900px) {
     .hero-render {
       display: none;
     }
@@ -645,31 +645,43 @@
   /* === GRAPHIC BUTTONS === */
   .graphic-btn {
     position: relative;
-    background: url("/cursed turnament/lobby_lib_ib3.png") center/contain
-      no-repeat;
-    border: none;
-    color: #fff;
-    padding: 0.8rem 2.5rem;
+    background: linear-gradient(
+      180deg,
+      rgba(60, 20, 20, 0.9) 0%,
+      rgba(30, 8, 8, 0.95) 100%
+    );
+    border: 1px solid #551111;
+    border-top-color: #772222;
+    border-bottom-color: #330808;
+    color: #ccc;
+    padding: 0.7rem 1.8rem;
     text-decoration: none;
     transition: all 0.3s;
     display: inline-block;
     margin: 0 0.5rem;
     font-family: "Cinzel", serif;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     letter-spacing: 1px;
     text-transform: uppercase;
-    text-shadow:
-      0 0 8px rgba(0, 0, 0, 0.8),
-      0 1px 3px #000;
-    filter: drop-shadow(0 0 5px rgba(255, 50, 0, 0.3));
-    min-width: 180px;
+    text-shadow: 0 1px 3px #000;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
     text-align: center;
   }
 
   .graphic-btn:hover {
-    filter: drop-shadow(0 0 15px rgba(255, 50, 0, 0.6)) brightness(1.2);
-    transform: scale(1.05);
-    color: #ffccaa;
+    background: linear-gradient(
+      180deg,
+      rgba(100, 25, 25, 0.95) 0%,
+      rgba(50, 12, 12, 0.95) 100%
+    );
+    border-color: #993333;
+    color: #ff9966;
+    box-shadow:
+      0 0 15px rgba(255, 50, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: scale(1.03);
   }
 
   .graphic-btn:active {
@@ -677,10 +689,32 @@
   }
 
   .graphic-btn-red {
-    background: url("/cursed turnament/lobby_lib_ib6.png") center/contain
-      no-repeat;
-    min-width: 280px;
+    background: linear-gradient(
+      180deg,
+      rgba(120, 15, 15, 0.95) 0%,
+      rgba(60, 5, 5, 0.95) 100%
+    );
+    border-color: #882222;
+    border-top-color: #aa3333;
+    color: #ffccaa;
     padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    box-shadow:
+      0 0 20px rgba(255, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .graphic-btn-red:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(160, 20, 20, 0.95) 0%,
+      rgba(80, 8, 8, 0.95) 100%
+    );
+    border-color: #cc4444;
+    color: #fff;
+    box-shadow:
+      0 0 30px rgba(255, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 
   .nav-info {
