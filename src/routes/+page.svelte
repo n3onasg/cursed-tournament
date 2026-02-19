@@ -166,57 +166,50 @@
         class="logo-animated"
       />
     </div>
-    <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
   </header>
 
   <!-- Control Section -->
   <section class="control-section" bind:this={ritualRef}>
-    <!-- Using New Ritual Button -->
-    <RitualButton
-      clicks={ritualClicks}
-      threshold={ritualThreshold}
-      disabled={$isDrawing || $availableCurses.length === 0}
-      drawing={$isDrawing}
-      on:click={handleRitualClick}
-    >
-      <div class="ritual-inner-content">
-        {#if $isDrawing}
-          <span class="skull-icon spinning">☠️</span>
-        {:else if $isRevealing && animationComplete}
-          <!-- Show Reset Icon/Text -->
-          <span
-            class="skull-icon pulse"
-            style="color: #ff0000; cursor: pointer;">↺</span
-          >
-          <span class="label">AGAIN?</span>
-        {:else if $isRevealing}
-          <span class="skull-icon pulse">👁️</span>
-        {:else}
-          <span class="counter">{ritualThreshold - ritualClicks}</span>
-          <span class="label">SACRIFICES</span>
-        {/if}
+    {#if !$isDrawing && !($isRevealing && !animationComplete)}
+      <!-- Pentagram visible when NOT drawing -->
+      <RitualButton
+        clicks={ritualClicks}
+        threshold={ritualThreshold}
+        disabled={$isDrawing || $availableCurses.length === 0}
+        drawing={$isDrawing}
+        on:click={handleRitualClick}
+      >
+        <div class="ritual-inner-content">
+          {#if $isRevealing && animationComplete}
+            <span
+              class="skull-icon pulse"
+              style="color: #ff0000; cursor: pointer;">↺</span
+            >
+            <span class="label">AGAIN?</span>
+          {:else}
+            <span class="counter">{ritualThreshold - ritualClicks}</span>
+            <span class="label">SACRIFICES</span>
+          {/if}
+        </div>
+      </RitualButton>
+    {:else}
+      <!-- Carousel replaces pentagram during drawing -->
+      <div class="carousel-wrapper visible">
+        <CurseCarousel
+          curses={carouselCurses.length > 0 ? carouselCurses : $availableCurses}
+          spinning={$isDrawing}
+          targetCurse={$currentCurse}
+          on:complete={() => {
+            isDrawing.set(false);
+            isRevealing.set(true);
+            animationComplete = true;
+            confirmCurse();
+            soundEngine.stopSpinning();
+            soundEngine.playReveal();
+          }}
+        />
       </div>
-    </RitualButton>
-
-    <!-- Carousel Display (Visible when drawing, hidden when spotlight active) -->
-    <div
-      class="carousel-wrapper"
-      class:visible={$isDrawing || ($isRevealing && !animationComplete)}
-    >
-      <CurseCarousel
-        curses={carouselCurses.length > 0 ? carouselCurses : $availableCurses}
-        spinning={$isDrawing}
-        targetCurse={$currentCurse}
-        on:complete={() => {
-          isDrawing.set(false);
-          isRevealing.set(true);
-          animationComplete = true;
-          confirmCurse();
-          soundEngine.stopSpinning();
-          soundEngine.playReveal();
-        }}
-      />
-    </div>
+    {/if}
   </section>
 
   <!-- Spotlight Section (Visible after animation complete) -->
