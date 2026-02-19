@@ -154,11 +154,12 @@
 
   <!-- Header -->
   <header bind:this={headerRef}>
-    <img
-      src="/cursed turnament/Full_png_final-z-cieniem.png"
-      alt="Cursed Tournament"
-      class="header-logo"
-    />
+    <video autoplay muted loop playsinline class="header-logo">
+      <source
+        src="/cursed turnament/Animacja_Płonącego_Logo_Na_Stronę.mp4"
+        type="video/mp4"
+      />
+    </video>
     <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
   </header>
 
@@ -346,27 +347,15 @@
     text-transform: uppercase;
   }
 
-  /* === HEADER LOGO === */
+  /* === HEADER LOGO (animated video) === */
   .header-logo {
     display: block;
     margin: 0 auto 0.5rem auto;
-    width: 420px;
-    max-width: 90%;
+    width: 500px;
+    max-width: 95%;
     height: auto;
-    mix-blend-mode: lighten;
-    filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
-    animation: logoFloat 5s ease-in-out infinite;
-  }
-
-  @keyframes logoFloat {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-6px);
-      filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.7));
-    }
+    mix-blend-mode: multiply;
+    filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.4));
   }
 
   /* === GRAPHIC SEPARATOR === */
