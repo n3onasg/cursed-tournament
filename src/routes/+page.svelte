@@ -154,11 +154,18 @@
 
   <!-- Header -->
   <header bind:this={headerRef}>
-    <img
-      src="/cursed turnament/Animowane_Logo_z_Ponacymi_Pomieniami-ezgif.com-gif-maker (1).gif"
-      alt="Cursed Tournament Logo"
-      class="header-logo"
-    />
+    <div class="logo-stack">
+      <img
+        src="/cursed turnament/Full_png_final-z-cieniem.png"
+        alt="Cursed Tournament Logo"
+        class="logo-base"
+      />
+      <img
+        src="/cursed turnament/ezgif-22b3bcd24b42c741.gif"
+        alt="Cursed Tournament Animated"
+        class="logo-animated"
+      />
+    </div>
     <p class="subtitle">☠️ QUAKE CHAMPIONS 2v2 ☠️</p>
   </header>
 
@@ -346,15 +353,31 @@
     text-transform: uppercase;
   }
 
-  /* === HEADER LOGO (animated video) === */
-  .header-logo {
+  /* === HEADER LOGO (stacked layers) === */
+  .logo-stack {
+    position: relative;
     display: block;
     margin: 0 auto 0.5rem auto;
     width: 500px;
     max-width: 95%;
+  }
+
+  .logo-base {
+    display: block;
+    width: 100%;
     height: auto;
-    mix-blend-mode: multiply;
     filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.4));
+  }
+
+  .logo-animated {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    pointer-events: none;
   }
 
   /* === GRAPHIC SEPARATOR === */
