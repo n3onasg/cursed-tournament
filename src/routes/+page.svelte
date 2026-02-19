@@ -371,6 +371,16 @@
     object-fit: contain;
     mix-blend-mode: screen;
     pointer-events: none;
+    -webkit-mask-image: radial-gradient(
+      ellipse 85% 80% at center,
+      black 40%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 85% 80% at center,
+      black 40%,
+      transparent 100%
+    );
   }
 
   /* === GRAPHIC SEPARATOR === */
