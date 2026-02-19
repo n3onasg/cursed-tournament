@@ -31,12 +31,16 @@
   let ritualRef: HTMLElement;
   let isFlashing = false;
   let carouselCurses: typeof $availableCurses = []; // Snapshot of curses for carousel
+  let isPentagramAnimating = false;
+  let pentagramGifSrc = "";
 
   function handleReset() {
     animationComplete = false;
     isRevealing.set(false);
     canDraw = true;
     ritualClicks = 0;
+    isPentagramAnimating = false;
+    pentagramGifSrc = "";
     carouselCurses = []; // Clear snapshot
     resetCurrentCurse();
   }
@@ -98,7 +102,7 @@
     createBloodSplash();
 
     if (ritualClicks >= ritualThreshold) {
-      startDrawing();
+      playPentagramAnimation();
     }
   }
 
@@ -109,10 +113,22 @@
     }, 150);
   }
 
-  async function startDrawing() {
+  function playPentagramAnimation() {
     canDraw = false;
-    isDrawing.set(true);
     ritualClicks = 0;
+    isPentagramAnimating = true;
+    // Force GIF reload by appending timestamp
+    pentagramGifSrc = `/cursed turnament/ezgif-27caa207fa1f28cd-pentagram.gif?t=${Date.now()}`;
+
+    // After GIF plays once (~7.7s), start the carousel drawing
+    setTimeout(() => {
+      isPentagramAnimating = false;
+      startDrawing();
+    }, 7700);
+  }
+
+  async function startDrawing() {
+    isDrawing.set(true);
     resetCurrentCurse();
 
     // Snapshot curses BEFORE drawing to prevent mismatch
@@ -170,7 +186,16 @@
 
   <!-- Control Section -->
   <section class="control-section" bind:this={ritualRef}>
-    {#if !$isDrawing && !($isRevealing && !animationComplete)}
+    {#if isPentagramAnimating}
+      <!-- Pentagram GIF animation plays once -->
+      <div class="pentagram-animation">
+        <img
+          src={pentagramGifSrc}
+          alt="Pentagram Animation"
+          class="pentagram-gif"
+        />
+      </div>
+    {:else if !$isDrawing && !($isRevealing && !animationComplete)}
       <!-- Pentagram visible when NOT drawing -->
       <RitualButton
         clicks={ritualClicks}
@@ -466,6 +491,32 @@
     color: #ff0000;
     text-shadow: 0 0 20px #ff0000;
     line-height: 1;
+  }
+
+  /* === PENTAGRAM ANIMATION === */
+  .pentagram-animation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pentagramFadeIn 0.5s ease-out;
+  }
+
+  .pentagram-gif {
+    width: 350px;
+    max-width: 90%;
+    height: auto;
+    filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
+  }
+
+  @keyframes pentagramFadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   .label {
