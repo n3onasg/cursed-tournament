@@ -192,9 +192,7 @@
         <RitualButton
           clicks={ritualClicks}
           threshold={ritualThreshold}
-          disabled={isPentagramAnimating ||
-            $isDrawing ||
-            $availableCurses.length === 0}
+          disabled={$isDrawing || $availableCurses.length === 0}
           drawing={$isDrawing}
           on:click={handleRitualClick}
         >
