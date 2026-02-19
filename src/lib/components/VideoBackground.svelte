@@ -166,9 +166,6 @@
         transform: translateX(-50%);
         height: 100%;
         width: auto;
-        min-width: 100%;
-        object-fit: cover;
-        object-position: center center;
         opacity: 0;
         transition: opacity 1.5s ease-in-out;
     }
