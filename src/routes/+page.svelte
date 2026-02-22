@@ -127,7 +127,7 @@
     // After GIF plays once (~7.7s), start blur fade-out
     setTimeout(() => {
       isPentagramFadingOut = true;
-      // After blur fade-out completes (~0.8s), switch to carousel
+      // After blur fade-out completes (~1s), switch to carousel
       setTimeout(() => {
         isPentagramAnimating = false;
         isPentagramFadingOut = false;
@@ -137,8 +137,8 @@
         // Remove appearing class after animation
         setTimeout(() => {
           isCarouselAppearing = false;
-        }, 800);
-      }, 800);
+        }, 1000);
+      }, 1000);
     }, 7700);
   }
 
@@ -225,24 +225,19 @@
           </div>
         </RitualButton>
         {#if isPentagramAnimating}
-          <div
-            class="pentagram-overlay"
-            class:fading-out={isPentagramFadingOut}
-          >
+          <div class="pentagram-overlay">
             <img
               src={pentagramGifSrc}
               alt="Pentagram Animation"
               class="pentagram-gif"
+              class:blur-fade-out={isPentagramFadingOut}
             />
           </div>
         {/if}
       </div>
     {:else}
       <!-- Carousel replaces pentagram during drawing -->
-      <div
-        class="carousel-wrapper visible"
-        class:appearing={isCarouselAppearing}
-      >
+      <div class="carousel-wrapper" class:appearing={isCarouselAppearing}>
         <CurseCarousel
           curses={carouselCurses.length > 0 ? carouselCurses : $availableCurses}
           spinning={$isDrawing}
@@ -530,27 +525,33 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 250px;
-    height: 250px;
+    width: 258px;
+    height: 258px;
+    border-radius: 50%;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 20;
-    overflow: visible;
     animation: pentagramFadeIn 0.5s ease-out;
     pointer-events: none;
   }
 
-  .pentagram-overlay.fading-out {
-    animation: pentagramBlurOut 0.8s ease-in forwards;
+  .pentagram-gif {
+    width: 330px;
+    height: 330px;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
+    transition:
+      filter 1s ease-in,
+      opacity 1s ease-in;
+    opacity: 1;
   }
 
-  .pentagram-gif {
-    height: 250px;
-    width: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
-    mix-blend-mode: screen;
+  .pentagram-gif.blur-fade-out {
+    filter: blur(15px) drop-shadow(0 0 40px rgba(255, 0, 0, 0.8));
+    opacity: 0;
   }
 
   @keyframes pentagramFadeIn {
@@ -561,17 +562,6 @@
     to {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
-    }
-  }
-
-  @keyframes pentagramBlurOut {
-    from {
-      opacity: 1;
-      filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
-    }
-    to {
-      opacity: 0;
-      filter: blur(12px) drop-shadow(0 0 40px rgba(255, 0, 0, 0.8));
     }
   }
 
@@ -586,27 +576,20 @@
     width: 100%;
     display: flex;
     justify-content: center;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.5s;
-    pointer-events: none;
-    margin-top: 2rem;
-  }
-
-  .carousel-wrapper.visible {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+    margin-top: 2rem;
   }
 
   .carousel-wrapper.appearing {
-    animation: carouselBlurIn 0.8s ease-out forwards;
+    animation: carouselBlurIn 1s ease-out forwards;
   }
 
   @keyframes carouselBlurIn {
     from {
       opacity: 0;
-      filter: blur(12px);
+      filter: blur(15px);
       transform: translateY(10px) scale(0.95);
     }
     to {
