@@ -9,6 +9,8 @@ class SoundEngine {
     private spinOsc: OscillatorNode | null = null;
     private spinGain: GainNode | null = null;
     private _muted = false;
+    private bgMusic: HTMLAudioElement | null = null;
+    private bgMusicGain: GainNode | null = null;
 
     private getCtx(): AudioContext {
         if (!this.ctx) {
@@ -274,10 +276,58 @@ class SoundEngine {
     }
 
     /**
+     * Start background music loop (CursedAudio.mp3)
+     * Plays until stopBackgroundMusic() is called
+     */
+    startBackgroundMusic() {
+        if (this._muted) return;
+        this.stopBackgroundMusic();
+
+        const ctx = this.getCtx();
+        const master = this.getMaster();
+
+        const audio = new Audio('/cursed turnament/CursedAudio.mp3');
+        audio.loop = true;
+        audio.crossOrigin = 'anonymous';
+
+        const source = ctx.createMediaElementSource(audio);
+        const gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0, ctx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1);
+
+        source.connect(gainNode);
+        gainNode.connect(master);
+
+        audio.play().catch(() => { });
+        this.bgMusic = audio;
+        this.bgMusicGain = gainNode;
+    }
+
+    /**
+     * Stop background music with fade-out
+     */
+    stopBackgroundMusic() {
+        if (this.bgMusic && this.bgMusicGain && this.ctx) {
+            const now = this.ctx.currentTime;
+            this.bgMusicGain.gain.cancelScheduledValues(now);
+            this.bgMusicGain.gain.setValueAtTime(this.bgMusicGain.gain.value, now);
+            this.bgMusicGain.gain.linearRampToValueAtTime(0, now + 0.5);
+            const audio = this.bgMusic;
+            setTimeout(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }, 600);
+            this.bgMusic = null;
+            this.bgMusicGain = null;
+        }
+    }
+
+    /**
      * Cleanup
      */
     destroy() {
         this.stopSpinning();
+        this.stopBackgroundMusic();
         if (this.ctx) {
             this.ctx.close();
             this.ctx = null;

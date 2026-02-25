@@ -46,6 +46,7 @@
     isCarouselAppearing = false;
     pentagramGifSrc = "";
     carouselCurses = []; // Clear snapshot
+    soundEngine.stopBackgroundMusic();
     resetCurrentCurse();
   }
 
@@ -123,6 +124,8 @@
     isPentagramFadingOut = false;
     // Force GIF reload by appending timestamp
     pentagramGifSrc = `/cursed turnament/ezgif-27caa207fa1f28cd-pentagram.gif?t=${Date.now()}`;
+    // Start background music loop
+    soundEngine.startBackgroundMusic();
 
     // After GIF plays once (~7.7s), start blur fade-out
     setTimeout(() => {
@@ -275,7 +278,7 @@
         <div class="spotlight-name">{$currentCurse.name}</div>
         <div class="spotlight-description">{$currentCurse.description}</div>
         <button class="next-curse-btn graphic-btn-red" on:click={handleReset}>
-          ✅ Akceptujemy swój los
+          ✅ This is The Way
         </button>
       </div>
     </div>
