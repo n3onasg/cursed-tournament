@@ -1,0 +1,282 @@
+{
+  "version": "1.0",
+  "session": {
+    "historyEnabled": true,
+    "animationDuration": 10
+  },
+  "curses": [
+    {
+      "id": "random_champion_curse",
+      "name": "Random Champion Curse",
+      "tier": 2,
+      "icon": "/icons/random_champion.png",
+      "description": "Losujemy każdemu z graczy innego czempiona.",
+      "gameSettings": {
+        "championMode": "random_per_player"
+      },
+      "enabled": true
+    },
+    {
+      "id": "force_champion_curse",
+      "name": "Force Champion Curse",
+      "tier": 2,
+      "icon": "/icons/force_champion.png",
+      "description": "Losujemy tego samego czempiona wszystkim graczom.",
+      "gameSettings": {
+        "championMode": "force_same_for_all"
+      },
+      "enabled": true
+    },
+    {
+      "id": "switch_champion_curse",
+      "name": "Switch Champion Curse",
+      "tier": 2,
+      "icon": "/icons/switch_champion.png",
+      "description": "Drużyny zamieniają się czempionami.",
+      "gameSettings": {
+        "championMode": "swap_teams"
+      },
+      "enabled": true
+    },
+    {
+      "id": "bienias_curse",
+      "name": "Bienias Curse",
+      "tier": 1,
+      "icon": "/icons/gauntlet_curse.png",
+      "description": "Mecz trzeba zagrać na Crucible.",
+      "gameSettings": {
+        "map": "crucible"
+      },
+      "enabled": true
+    },
+    {
+      "id": "random_map_curse",
+      "name": "Random Map Curse",
+      "tier": 1,
+      "icon": "/icons/random_map_curse.png",
+      "description": "Losujemy mapę.",
+      "gameSettings": {
+        "map": "random"
+      },
+      "enabled": true
+    },
+    {
+      "id": "no_abilities_curse",
+      "name": "No Abilities Curse",
+      "tier": 2,
+      "icon": "/icons/no_abilities_curse.png",
+      "description": "Umiejętności zostają wyłączone.",
+      "gameSettings": {
+        "abilitiesEnabled": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "no_regeneration_curse",
+      "name": "No Regeneration Curse",
+      "tier": 2,
+      "icon": "/icons/no_regeneration_curse.png",
+      "description": "Health & armor zostają wyłączone, a health decay wyłączamy.",
+      "gameSettings": {
+        "healthEnabled": false,
+        "armorEnabled": false,
+        "healthDecayEnabled": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "nailgun_curse",
+      "name": "Nailgun Curse",
+      "tier": 2,
+      "icon": "/icons/nail_curse.png",
+      "description": "Starting nailgun, infinite ammo, spawn pickup weapons oraz spawn ammo wyłączyć.",
+      "gameSettings": {
+        "startingWeapon": "nailgun",
+        "infiniteAmmo": true,
+        "spawnWeaponPickups": false,
+        "spawnAmmoPickups": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "no_powerup_curse",
+      "name": "No Powerup Curse",
+      "tier": 1,
+      "icon": "/icons/power_curse.png",
+      "description": "Powerup wyłączony.",
+      "gameSettings": {
+        "powerupsEnabled": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "max_health_curse",
+      "name": "Max Health Curse",
+      "tier": 1,
+      "icon": "/icons/max_respawn_curse.png",
+      "description": "Max health on respawn, no decay.",
+      "gameSettings": {
+        "maxHealthOnRespawn": true,
+        "healthDecayEnabled": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "mystery_champion_curse",
+      "name": "Mystery Champion Curse",
+      "tier": 2,
+      "icon": "/icons/mystery_champion_curse.png",
+      "description": "Force champion: mystery champion.",
+      "gameSettings": {
+        "championMode": "mystery"
+      },
+      "enabled": true
+    },
+    {
+      "id": "cursed_champions",
+      "name": "Cursed Champions",
+      "tier": 3,
+      "icon": "/icons/cursed_champions_curse.png",
+      "description": "Force champions: DK + GA vs DK + GA.",
+      "gameSettings": {
+        "team1": [
+          "death_knight",
+          "galena"
+        ],
+        "team2": [
+          "death_knight",
+          "galena"
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "id": "random_bots_curse",
+      "name": "Random Bots Curse",
+      "tier": 3,
+      "icon": "/icons/random_bots_curse.png",
+      "description": "Robimy mecz 4vs4 dodając losowe boty Nightmare.",
+      "gameSettings": {
+        "botsEnabled": true,
+        "botsTeamSize": 4,
+        "botsDifficulty": "nightmare",
+        "botsRandom": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "fraglimit_curse",
+      "name": "Fraglimit Curse",
+      "tier": 1,
+      "icon": "/icons/fraglimit_curse.png",
+      "description": "Zmieniamy fraglimit na 30.",
+      "gameSettings": {
+        "fragLimit": 30
+      },
+      "enabled": true
+    },
+    {
+      "id": "timelimit_curse",
+      "name": "Timelimit Curse",
+      "tier": 1,
+      "icon": "/icons/timelimit_curse.png",
+      "description": "Zmieniamy timelimit na 5.",
+      "gameSettings": {
+        "timeLimitMinutes": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "bloody_rails_curse",
+      "name": "Bloody Rails Curse",
+      "tier": 3,
+      "icon": "/icons/instagib_curse.png",
+      "description": "Atheny, hooki (ability po respawnie), tylko raile, instagib abilities.",
+      "gameSettings": {
+        "champions": [
+          "athena"
+        ],
+        "abilitiesOnRespawn": [
+          "hook"
+        ],
+        "weaponsAllowed": [
+          "railgun"
+        ],
+        "instagibAbilities": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "midair_kings_curse",
+      "name": "Midair Kings Curse",
+      "tier": 3,
+      "icon": "/icons/midair_kings_curse.png",
+      "description": "2v2 mapa midair, force champ Keel, bronie all, wszystko ON oprócz: decay i instagib weapons.",
+      "gameSettings": {
+        "mode": "2v2",
+        "map": "midair",
+        "forceChampion": "keel",
+        "allWeapons": true,
+        "healthDecayEnabled": false,
+        "instagibWeapons": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "deathmatch_curse",
+      "name": "Deathmatch Curse",
+      "tier": 2,
+      "icon": "/icons/deathmatch_curse.png",
+      "description": "Gramy 2v2 ale w trybie DM. Sumujemy fragi drużyn. Przy remisie rzut przeklętą kością (np. damage). Obserwatorzy pilnują braku teamkill; za frag na koledze z drużyny kara -2.",
+      "gameSettings": {
+        "mode": "deathmatch",
+        "teams": 2,
+        "teamScoreMode": "sum_frags",
+        "tiebreaker": "cursed_dice_damage",
+        "teamkillPenalty": -2,
+        "requiresObservers": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "bad_server_curse",
+      "name": "Bad Server Curse",
+      "tier": 2,
+      "icon": "/icons/bad_server_curse.png",
+      "description": "Wybieramy serwer z dużym pingiem.",
+      "gameSettings": {
+        "serverSelection": "high_ping"
+      },
+      "enabled": true
+    },
+    {
+      "id": "insta_yard_curse",
+      "name": "Insta Yard Curse",
+      "tier": 3,
+      "icon": "/icons/instagib_curse.png",
+      "description": "Mapa q3dm17, only rail, instagib weapons, instagib abilities, friendly fire.",
+      "gameSettings": {
+        "map": "q3dm17",
+        "weaponsAllowed": [
+          "railgun"
+        ],
+        "instagibWeapons": true,
+        "instagibAbilities": true,
+        "friendlyFire": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "ammo_curse",
+      "name": "Ammo Curse",
+      "tier": 2,
+      "icon": "/icons/no_ammo_curse.png",
+      "description": "No spawn ammo, weapon respawn 30.",
+      "gameSettings": {
+        "spawnAmmoPickups": false,
+        "weaponRespawnSeconds": 30
+      },
+      "enabled": true
+    }
+  ]
+}
