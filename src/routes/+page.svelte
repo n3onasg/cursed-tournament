@@ -37,6 +37,7 @@
   let pentagramGifSrc = "";
   let isMuted = false;
   let showNav = false;
+  let bgAudioEl: HTMLAudioElement | undefined;
 
   function handleReset() {
     animationComplete = false;
@@ -55,10 +56,8 @@
   function toggleMute() {
     isMuted = !isMuted;
     soundEngine.muted = isMuted;
-    if (isMuted) {
-      soundEngine.muteBackgroundMusic();
-    } else {
-      soundEngine.unmuteBackgroundMusic();
+    if (bgAudioEl) {
+      bgAudioEl.volume = isMuted ? 0 : 0.5;
     }
   }
 
@@ -76,11 +75,25 @@
     const config: CurseConfig = await response.json();
     loadConfig(config);
 
-    // Start background music immediately (try autoplay)
-    soundEngine.startBackgroundMusic();
+    // Try to play background music audio element
+    if (bgAudioEl) {
+      bgAudioEl.volume = 0.5;
+      bgAudioEl.play().catch(() => {
+        // Autoplay blocked - will retry on first click
+      });
+    }
 
     // Listen for wheel to show nav
     window.addEventListener("wheel", handleWheel, { passive: true });
+
+    // Fallback: start music on first user interaction
+    const startMusicOnInteraction = () => {
+      if (bgAudioEl && bgAudioEl.paused) {
+        bgAudioEl.play().catch(() => {});
+      }
+      document.removeEventListener("click", startMusicOnInteraction);
+    };
+    document.addEventListener("click", startMusicOnInteraction);
 
     // GSAP Intro Animation
     const tl = gsap.timeline();
@@ -113,13 +126,6 @@
         },
         "-=0.5",
       );
-
-    // Fallback: start music on first user interaction (browsers block autoplay)
-    const startMusicOnInteraction = () => {
-      soundEngine.startBackgroundMusic();
-      document.removeEventListener("click", startMusicOnInteraction);
-    };
-    document.addEventListener("click", startMusicOnInteraction);
   });
 
   onDestroy(() => {
@@ -367,6 +373,16 @@
       {isMuted ? "🔇" : "🔊"}
     </button>
   </nav>
+
+  <!-- Background Music (autoplay, loop) -->
+  <audio
+    bind:this={bgAudioEl}
+    src="/cursed turnament/CursedAudio.mp3"
+    autoplay
+    loop
+    preload="auto"
+    volume="0.5"
+  ></audio>
 </main>
 
 <style>
@@ -572,8 +588,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 345px;
-    height: 345px;
+    width: 277px;
+    height: 277px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -583,8 +599,8 @@
   }
 
   .pentagram-gif {
-    width: 345px;
-    height: 345px;
+    width: 277px;
+    height: 277px;
     object-fit: contain;
     mix-blend-mode: screen;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
