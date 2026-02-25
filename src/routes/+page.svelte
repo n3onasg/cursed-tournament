@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { gsap } from "gsap";
   import { fade } from "svelte/transition";
   import {
@@ -35,6 +35,8 @@
   let isPentagramFadingOut = false;
   let isCarouselAppearing = false;
   let pentagramGifSrc = "";
+  let isMuted = false;
+  let showNav = false;
 
   function handleReset() {
     animationComplete = false;
@@ -46,8 +48,22 @@
     isCarouselAppearing = false;
     pentagramGifSrc = "";
     carouselCurses = []; // Clear snapshot
-    soundEngine.stopBackgroundMusic();
+    // Music continues playing (doesn't stop on reset)
     resetCurrentCurse();
+  }
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    soundEngine.muted = isMuted;
+    if (isMuted) {
+      soundEngine.stopBackgroundMusic();
+    } else {
+      soundEngine.startBackgroundMusic();
+    }
+  }
+
+  function handleScroll() {
+    showNav = window.scrollY > 50;
   }
 
   onMount(async () => {
@@ -55,6 +71,9 @@
     const response = await fetch("/cursed_conf.json");
     const config: CurseConfig = await response.json();
     loadConfig(config);
+
+    // Listen for scroll to show nav
+    window.addEventListener("scroll", handleScroll);
 
     // GSAP Intro Animation
     const tl = gsap.timeline();
@@ -87,6 +106,17 @@
         },
         "-=0.5",
       );
+
+    // Autoplay music on first user interaction (browsers block autoplay)
+    const startMusicOnInteraction = () => {
+      if (!isMuted) soundEngine.startBackgroundMusic();
+      document.removeEventListener("click", startMusicOnInteraction);
+    };
+    document.addEventListener("click", startMusicOnInteraction);
+  });
+
+  onDestroy(() => {
+    window.removeEventListener("scroll", handleScroll);
   });
 
   function handleRitualClick() {
@@ -124,8 +154,7 @@
     isPentagramFadingOut = false;
     // Force GIF reload by appending timestamp
     pentagramGifSrc = `/cursed turnament/ezgif-27caa207fa1f28cd-pentagram.gif?t=${Date.now()}`;
-    // Start background music loop
-    soundEngine.startBackgroundMusic();
+    // Music already playing from page load
 
     // After GIF plays once (~7.7s), start blur fade-out
     setTimeout(() => {
@@ -313,13 +342,21 @@
     </section>
   {/if}
 
-  <!-- Navigation -->
-  <nav>
+  <!-- Mute Button (always visible) -->
+  <button
+    class="mute-btn"
+    on:click={toggleMute}
+    title={isMuted ? "Włącz muzykę" : "Wycisz muzykę"}
+  >
+    {isMuted ? "🔇" : "🔊"}
+  </button>
+
+  <!-- Navigation (visible on scroll) -->
+  <nav class:nav-visible={showNav}>
     <a href="/config" class="nav-link graphic-btn">⚙️ Konfiguracja</a>
     {#if !data.session}
       <a href="/login" class="nav-link graphic-btn">👤 Zaloguj</a>
     {:else}
-      <!-- Optional Logout or User Profile link -->
       <span class="nav-info">Logged as {data.session.user.email}</span>
     {/if}
   </nav>
@@ -528,9 +565,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 250px;
-    height: 250px;
-    border-radius: 50%;
+    width: 340px;
+    height: 340px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -540,12 +576,10 @@
   }
 
   .pentagram-gif {
-    width: 250px;
-    height: 250px;
+    width: 340px;
+    height: 340px;
     object-fit: contain;
     mix-blend-mode: screen;
-    position: relative;
-    left: -8px;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
     transition:
       filter 1s ease-in,
@@ -956,5 +990,50 @@
     filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.7)) brightness(1.3);
     color: #ffddcc;
     transform: scale(1.05);
+  }
+
+  /* === MUTE BUTTON === */
+  .mute-btn {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(20, 5, 5, 0.85);
+    border: 1px solid #551111;
+    color: #ff6644;
+    font-size: 1.3rem;
+    cursor: pointer;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+  }
+
+  .mute-btn:hover {
+    background: rgba(80, 15, 15, 0.9);
+    border-color: #aa2222;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+    transform: scale(1.1);
+  }
+
+  /* === NAV HIDDEN UNTIL SCROLL === */
+  nav {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+  }
+
+  nav.nav-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
 </style>
