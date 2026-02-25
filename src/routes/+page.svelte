@@ -116,7 +116,9 @@
   });
 
   onDestroy(() => {
-    window.removeEventListener("scroll", handleScroll);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("scroll", handleScroll);
+    }
   });
 
   function handleRitualClick() {
