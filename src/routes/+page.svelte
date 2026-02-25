@@ -56,14 +56,18 @@
     isMuted = !isMuted;
     soundEngine.muted = isMuted;
     if (isMuted) {
-      soundEngine.stopBackgroundMusic();
+      soundEngine.muteBackgroundMusic();
     } else {
-      soundEngine.startBackgroundMusic();
+      soundEngine.unmuteBackgroundMusic();
     }
   }
 
-  function handleScroll() {
-    showNav = window.scrollY > 50;
+  function handleWheel(e: WheelEvent) {
+    if (e.deltaY > 0) {
+      showNav = true;
+    } else if (window.scrollY <= 0) {
+      showNav = false;
+    }
   }
 
   onMount(async () => {
@@ -72,8 +76,11 @@
     const config: CurseConfig = await response.json();
     loadConfig(config);
 
-    // Listen for scroll to show nav
-    window.addEventListener("scroll", handleScroll);
+    // Start background music immediately (try autoplay)
+    soundEngine.startBackgroundMusic();
+
+    // Listen for wheel to show nav
+    window.addEventListener("wheel", handleWheel, { passive: true });
 
     // GSAP Intro Animation
     const tl = gsap.timeline();
@@ -107,9 +114,9 @@
         "-=0.5",
       );
 
-    // Autoplay music on first user interaction (browsers block autoplay)
+    // Fallback: start music on first user interaction (browsers block autoplay)
     const startMusicOnInteraction = () => {
-      if (!isMuted) soundEngine.startBackgroundMusic();
+      soundEngine.startBackgroundMusic();
       document.removeEventListener("click", startMusicOnInteraction);
     };
     document.addEventListener("click", startMusicOnInteraction);
@@ -117,7 +124,7 @@
 
   onDestroy(() => {
     if (typeof window !== "undefined") {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", handleWheel);
     }
   });
 
@@ -344,16 +351,7 @@
     </section>
   {/if}
 
-  <!-- Mute Button (always visible) -->
-  <button
-    class="mute-btn"
-    on:click={toggleMute}
-    title={isMuted ? "Włącz muzykę" : "Wycisz muzykę"}
-  >
-    {isMuted ? "🔇" : "🔊"}
-  </button>
-
-  <!-- Navigation (visible on scroll) -->
+  <!-- Navigation + Mute (visible on scroll down) -->
   <nav class:nav-visible={showNav}>
     <a href="/config" class="nav-link graphic-btn">⚙️ Konfiguracja</a>
     {#if !data.session}
@@ -361,6 +359,13 @@
     {:else}
       <span class="nav-info">Logged as {data.session.user.email}</span>
     {/if}
+    <button
+      class="mute-btn graphic-btn"
+      on:click={toggleMute}
+      title={isMuted ? "Włącz muzykę" : "Wycisz muzykę"}
+    >
+      {isMuted ? "🔇" : "🔊"}
+    </button>
   </nav>
 </main>
 
@@ -567,8 +572,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 340px;
-    height: 340px;
+    width: 295px;
+    height: 295px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -578,8 +583,8 @@
   }
 
   .pentagram-gif {
-    width: 340px;
-    height: 340px;
+    width: 295px;
+    height: 295px;
     object-fit: contain;
     mix-blend-mode: screen;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
@@ -994,33 +999,13 @@
     transform: scale(1.05);
   }
 
-  /* === MUTE BUTTON === */
+  /* === MUTE BUTTON (inside nav) === */
   .mute-btn {
-    position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(20, 5, 5, 0.85);
-    border: 1px solid #551111;
-    color: #ff6644;
-    font-size: 1.3rem;
+    font-size: 1.1rem;
     cursor: pointer;
-    z-index: 100;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(6px);
-  }
-
-  .mute-btn:hover {
-    background: rgba(80, 15, 15, 0.9);
-    border-color: #aa2222;
-    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
-    transform: scale(1.1);
   }
 
   /* === NAV HIDDEN UNTIL SCROLL === */

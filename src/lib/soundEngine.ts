@@ -277,11 +277,10 @@ class SoundEngine {
 
     /**
      * Start background music loop (CursedAudio.mp3)
-     * Plays until stopBackgroundMusic() is called
+     * Plays forever in loop. Use muteBackgroundMusic/unmuteBackgroundMusic to control volume.
      */
     startBackgroundMusic() {
-        if (this._muted) return;
-        this.stopBackgroundMusic();
+        if (this.bgMusic) return; // Already playing
 
         const ctx = this.getCtx();
         const master = this.getMaster();
@@ -292,8 +291,9 @@ class SoundEngine {
 
         const source = ctx.createMediaElementSource(audio);
         const gainNode = ctx.createGain();
+        const targetVolume = this._muted ? 0 : 0.5;
         gainNode.gain.setValueAtTime(0, ctx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1);
+        gainNode.gain.linearRampToValueAtTime(targetVolume, ctx.currentTime + 1);
 
         source.connect(gainNode);
         gainNode.connect(master);
@@ -304,19 +304,36 @@ class SoundEngine {
     }
 
     /**
-     * Stop background music with fade-out
+     * Mute background music (volume to 0, keeps playing)
      */
-    stopBackgroundMusic() {
-        if (this.bgMusic && this.bgMusicGain && this.ctx) {
+    muteBackgroundMusic() {
+        if (this.bgMusicGain && this.ctx) {
             const now = this.ctx.currentTime;
             this.bgMusicGain.gain.cancelScheduledValues(now);
             this.bgMusicGain.gain.setValueAtTime(this.bgMusicGain.gain.value, now);
-            this.bgMusicGain.gain.linearRampToValueAtTime(0, now + 0.5);
-            const audio = this.bgMusic;
-            setTimeout(() => {
-                audio.pause();
-                audio.currentTime = 0;
-            }, 600);
+            this.bgMusicGain.gain.linearRampToValueAtTime(0, now + 0.3);
+        }
+    }
+
+    /**
+     * Unmute background music (volume back to 0.5)
+     */
+    unmuteBackgroundMusic() {
+        if (this.bgMusicGain && this.ctx) {
+            const now = this.ctx.currentTime;
+            this.bgMusicGain.gain.cancelScheduledValues(now);
+            this.bgMusicGain.gain.setValueAtTime(this.bgMusicGain.gain.value, now);
+            this.bgMusicGain.gain.linearRampToValueAtTime(0.5, now + 0.3);
+        }
+    }
+
+    /**
+     * Stop background music completely (cleanup only)
+     */
+    stopBackgroundMusic() {
+        if (this.bgMusic) {
+            this.bgMusic.pause();
+            this.bgMusic.currentTime = 0;
             this.bgMusic = null;
             this.bgMusicGain = null;
         }
