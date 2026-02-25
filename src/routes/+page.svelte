@@ -525,10 +525,9 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 258px;
-    height: 258px;
+    width: 250px;
+    height: 250px;
     border-radius: 50%;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -538,10 +537,12 @@
   }
 
   .pentagram-gif {
-    width: 330px;
-    height: 330px;
-    object-fit: cover;
+    width: 250px;
+    height: 250px;
+    object-fit: contain;
     mix-blend-mode: screen;
+    position: relative;
+    left: -8px;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
     transition:
       filter 1s ease-in,
