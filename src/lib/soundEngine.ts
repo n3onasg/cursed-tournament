@@ -167,7 +167,13 @@ class SoundEngine {
      * Plays forever in loop. Use muteBackgroundMusic/unmuteBackgroundMusic to control volume.
      */
     startBackgroundMusic() {
-        if (this.bgMusic) return; // Already playing
+        // If audio element exists but is paused (autoplay was blocked), retry play
+        if (this.bgMusic) {
+            if (this.bgMusic.paused) {
+                this.bgMusic.play().catch(() => { });
+            }
+            return;
+        }
 
         const ctx = this.getCtx();
         const master = this.getMaster();

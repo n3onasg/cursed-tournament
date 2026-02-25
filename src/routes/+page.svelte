@@ -572,8 +572,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 320px;
-    height: 320px;
+    width: 345px;
+    height: 345px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -583,8 +583,8 @@
   }
 
   .pentagram-gif {
-    width: 320px;
-    height: 320px;
+    width: 345px;
+    height: 345px;
     object-fit: contain;
     mix-blend-mode: screen;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
