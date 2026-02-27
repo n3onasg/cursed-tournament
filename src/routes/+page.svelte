@@ -342,9 +342,9 @@
     {/if}
   </section>
 
-  <!-- Map Carousel Section -->
+  <!-- Map Carousel Overlay -->
   {#if $isMapDrawing}
-    <section class="control-section">
+    <div class="map-carousel-overlay" transition:fade={{ duration: 300 }}>
       <div class="carousel-wrapper" class:appearing={isMapCarouselAppearing}>
         <MapCarousel
           maps={carouselMaps}
@@ -360,7 +360,7 @@
           }}
         />
       </div>
-    </section>
+    </div>
   {/if}
 
   <!-- Spotlight Section (Visible after animation complete) -->
@@ -1148,6 +1148,20 @@
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+  }
+
+  /* === MAP CAROUSEL OVERLAY === */
+  .map-carousel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 150;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 
   /* === MAP SPOTLIGHT === */
