@@ -55,7 +55,6 @@
 
   function toggleMute() {
     isMuted = !isMuted;
-    soundEngine.muted = isMuted;
     if (bgAudioEl) {
       bgAudioEl.volume = isMuted ? 0 : 0.5;
     }
@@ -588,8 +587,10 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 277px;
-    height: 277px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -599,9 +600,9 @@
   }
 
   .pentagram-gif {
-    width: 277px;
-    height: 277px;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     mix-blend-mode: screen;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
     transition:

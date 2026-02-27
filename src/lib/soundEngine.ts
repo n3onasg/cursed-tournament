@@ -39,7 +39,6 @@ class SoundEngine {
      * Pitch rises as clickNumber increases (building tension)
      */
     ritualClick(clickNumber: number, maxClicks: number) {
-        if (this._muted) return;
         const ctx = this.getCtx();
         const master = this.getMaster();
         const now = ctx.currentTime;
@@ -98,7 +97,6 @@ class SoundEngine {
      * Start spinning sound - plays humm.mp3 during carousel spin
      */
     startSpinning(durationSeconds: number) {
-        if (this._muted) return;
         this.stopSpinning();
 
         const ctx = this.getCtx();
@@ -145,7 +143,6 @@ class SoundEngine {
      * Reveal sound - plays scream.mp3 when curse card appears
      */
     playReveal() {
-        if (this._muted) return;
         const ctx = this.getCtx();
         const master = this.getMaster();
 
