@@ -438,26 +438,6 @@
     </section>
   {/if}
 
-  <!-- Map History -->
-  {#if $mapHistory.drawnMaps.length > 0}
-    <section class="history glass-panel">
-      <h3>Wylosowane Mapy</h3>
-      <div class="history-list">
-        {#each $mapHistory.drawnMaps as entry, i}
-          <div class="history-item" style="--tier-color: #aa3300">
-            <span class="history-number">#{i + 1}</span>
-            <span class="history-name">{entry.map.name}</span>
-            <button
-              class="history-remove"
-              title="Usuń mapę"
-              on:click={() => removeMapFromHistory(i)}>✖</button
-            >
-          </div>
-        {/each}
-      </div>
-    </section>
-  {/if}
-
   <!-- Navigation + Mute (visible on scroll down) -->
   <nav class:nav-visible={showNav}>
     <a href="/config" class="nav-link graphic-btn">⚙️ Konfiguracja</a>
