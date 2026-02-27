@@ -586,7 +586,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(calc(-50% - 13px), -50%);
+    transform: translate(calc(-50% - 10px), -50%);
     width: 250px;
     height: 250px;
     border-radius: 50%;
