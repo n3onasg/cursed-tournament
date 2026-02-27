@@ -600,9 +600,10 @@
   }
 
   .pentagram-gif {
-    width: 100%;
-    height: 100%;
+    width: 115%;
+    height: 115%;
     object-fit: cover;
+    object-position: 52% 50%;
     mix-blend-mode: screen;
     filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.6));
     transition:
