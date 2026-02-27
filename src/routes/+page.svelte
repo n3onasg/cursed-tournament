@@ -589,8 +589,6 @@
     transform: translate(calc(-50% - 10px), -50%);
     width: 250px;
     height: 250px;
-    border-radius: 50%;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
