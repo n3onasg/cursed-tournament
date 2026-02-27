@@ -15,9 +15,21 @@
     resetCurrentCurse,
     removeCurseFromHistory,
   } from "$lib/curseStore";
+  import {
+    maps,
+    currentMap,
+    isMapDrawing,
+    isMapRevealing,
+    mapHistory,
+    drawMap,
+    confirmMap,
+    resetCurrentMap,
+    removeMapFromHistory,
+  } from "$lib/mapStore";
   import { tierNames, tierColors, type CurseConfig } from "$lib/types";
   import RitualButton from "$lib/components/RitualButton.svelte";
   import CurseCarousel from "$lib/components/CurseCarousel.svelte";
+  import MapCarousel from "$lib/components/MapCarousel.svelte";
   import { soundEngine } from "$lib/soundEngine";
   import type { PageData } from "./$types";
 
@@ -39,6 +51,11 @@
   let showNav = false;
   let bgAudioEl: HTMLAudioElement | undefined;
 
+  // Map drawing state
+  let mapAnimationComplete = false;
+  let isMapCarouselAppearing = false;
+  let carouselMaps = [...$maps];
+
   function handleReset() {
     animationComplete = false;
     isRevealing.set(false);
@@ -51,6 +68,30 @@
     carouselCurses = []; // Clear snapshot
     // Music continues playing (doesn't stop on reset)
     resetCurrentCurse();
+  }
+
+  function handleMapReset() {
+    mapAnimationComplete = false;
+    isMapRevealing.set(false);
+    isMapDrawing.set(false);
+    isMapCarouselAppearing = false;
+    resetCurrentMap();
+  }
+
+  function handleDrawMap() {
+    if ($isMapDrawing) return;
+
+    // Start carousel immediately
+    carouselMaps = [...$maps];
+    isMapCarouselAppearing = true;
+    isMapDrawing.set(true);
+    soundEngine.startSpinning(5);
+
+    // Draw the map after a delay
+    setTimeout(() => {
+      drawMap();
+      isMapCarouselAppearing = false;
+    }, 100);
   }
 
   function toggleMute() {
@@ -301,6 +342,27 @@
     {/if}
   </section>
 
+  <!-- Map Carousel Section -->
+  {#if $isMapDrawing}
+    <section class="control-section">
+      <div class="carousel-wrapper" class:appearing={isMapCarouselAppearing}>
+        <MapCarousel
+          maps={carouselMaps}
+          spinning={$isMapDrawing}
+          targetMap={$currentMap}
+          on:complete={() => {
+            isMapDrawing.set(false);
+            isMapRevealing.set(true);
+            mapAnimationComplete = true;
+            confirmMap();
+            soundEngine.stopSpinning();
+            soundEngine.playReveal();
+          }}
+        />
+      </div>
+    </section>
+  {/if}
+
   <!-- Spotlight Section (Visible after animation complete) -->
   {#if animationComplete && $currentCurse}
     <div class="spotlight-overlay" transition:fade={{ duration: 300 }}>
@@ -321,6 +383,26 @@
         <div class="spotlight-name">{$currentCurse.name}</div>
         <div class="spotlight-description">{$currentCurse.description}</div>
         <button class="next-curse-btn graphic-btn-red" on:click={handleReset}>
+          ✅ This is The Way
+        </button>
+      </div>
+    </div>
+  {/if}
+
+  <!-- Map Spotlight Section -->
+  {#if mapAnimationComplete && $currentMap}
+    <div class="spotlight-overlay" transition:fade={{ duration: 300 }}>
+      <div class="spotlight-card map-spotlight-card">
+        <div class="map-spotlight-image">
+          <img src={$currentMap.image} alt={$currentMap.name} />
+          <div class="map-spotlight-name-overlay">
+            <span class="map-spotlight-name">{$currentMap.name}</span>
+          </div>
+        </div>
+        <button
+          class="next-curse-btn graphic-btn-red"
+          on:click={handleMapReset}
+        >
           ✅ This is The Way
         </button>
       </div>
@@ -356,9 +438,36 @@
     </section>
   {/if}
 
+  <!-- Map History -->
+  {#if $mapHistory.drawnMaps.length > 0}
+    <section class="history glass-panel">
+      <h3>Wylosowane Mapy</h3>
+      <div class="history-list">
+        {#each $mapHistory.drawnMaps as entry, i}
+          <div class="history-item" style="--tier-color: #aa3300">
+            <span class="history-number">#{i + 1}</span>
+            <span class="history-name">{entry.map.name}</span>
+            <button
+              class="history-remove"
+              title="Usuń mapę"
+              on:click={() => removeMapFromHistory(i)}>✖</button
+            >
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
   <!-- Navigation + Mute (visible on scroll down) -->
   <nav class:nav-visible={showNav}>
     <a href="/config" class="nav-link graphic-btn">⚙️ Konfiguracja</a>
+    <button
+      class="nav-link graphic-btn map-draw-btn"
+      on:click={handleDrawMap}
+      disabled={$isMapDrawing}
+    >
+      🗺️ Losuj Mapę
+    </button>
     {#if !data.session}
       <a href="/login" class="nav-link graphic-btn">👤 Zaloguj</a>
     {:else}
@@ -1039,5 +1148,79 @@
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+  }
+
+  /* === MAP SPOTLIGHT === */
+  .map-spotlight-card {
+    max-width: 700px;
+    padding: 0;
+    overflow: hidden;
+    border: 3px solid #aa3300;
+    box-shadow:
+      0 0 50px rgba(170, 51, 0, 0.6),
+      0 0 100px rgba(255, 100, 0, 0.2),
+      inset 0 0 30px rgba(0, 0, 0, 0.8);
+  }
+
+  .map-spotlight-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .map-spotlight-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .map-spotlight-name-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 33.33%;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.95) 0%,
+      rgba(0, 0, 0, 0.7) 60%,
+      transparent 100%
+    );
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 1rem;
+  }
+
+  .map-spotlight-name {
+    font-family: "Cinzel", serif;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow:
+      0 0 20px #aa3300,
+      0 0 40px rgba(170, 51, 0, 0.5);
+    letter-spacing: 3px;
+  }
+
+  .map-spotlight-card .next-curse-btn {
+    width: 100%;
+    border-radius: 0;
+    padding: 1.2rem 2rem;
+    border-top: 2px solid #aa3300;
+    background: rgba(10, 5, 5, 0.98);
+  }
+
+  /* === MAP DRAW BUTTON === */
+  .map-draw-btn {
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .map-draw-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 </style>
