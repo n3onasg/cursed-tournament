@@ -170,7 +170,7 @@
     pentagramGifSrc = `/cursed turnament/pentagram-flames-loop.gif?t=${Date.now()}`;
     // Music already playing from page load
 
-    // After GIF plays once (~7.7s), start blur fade-out
+    // After ~5s (1 second before GIF ends at ~6s), start blur fade-out
     setTimeout(() => {
       isPentagramFadingOut = true;
       // After blur fade-out completes (~1s), switch to carousel
@@ -185,7 +185,7 @@
           isCarouselAppearing = false;
         }, 1000);
       }, 1000);
-    }, 7700);
+    }, 5000);
   }
 
   async function startDrawing() {
