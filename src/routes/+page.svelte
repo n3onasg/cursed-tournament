@@ -167,7 +167,7 @@
     isPentagramAnimating = true;
     isPentagramFadingOut = false;
     // Force GIF reload by appending timestamp
-    pentagramGifSrc = `/cursed turnament/ezgif-27caa207fa1f28cd-pentagram.gif?t=${Date.now()}`;
+    pentagramGifSrc = `/cursed turnament/pentagram-flames-loop.gif?t=${Date.now()}`;
     // Music already playing from page load
 
     // After GIF plays once (~7.7s), start blur fade-out
@@ -396,6 +396,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
     padding: 0.5rem 2rem 2rem 2rem;
     position: relative;
     /* Removed background color/gradient to let video show through */
@@ -516,7 +517,6 @@
 
   /* Control Section */
   .control-section {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -524,6 +524,7 @@
     z-index: 10;
     width: 100%;
     position: relative;
+    margin-top: 1rem;
   }
 
   .ritual-inner-content {
