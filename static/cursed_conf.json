@@ -262,6 +262,17 @@
                 "startingWeapon": "RĘKAWICA"
             },
             "enabled": true
+        },
+        {
+            "id": "resurrection_curse",
+            "name": "Resurrection Curse",
+            "tier": 3,
+            "icon": "/icons/resurrection_curse.png",
+            "description": "Wyeliminowane drużyny wracają do turnieju! Gracze którzy odpadli wcześniej dostają drugą szansę w formacie 2v2",
+            "gameSettings": {
+                "external": true
+            },
+            "enabled": true
         }
     ]
 }

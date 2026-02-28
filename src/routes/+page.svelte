@@ -47,7 +47,9 @@
   let isPentagramFadingOut = false;
   let isCarouselAppearing = false;
   let pentagramGifSrc = "";
-  let isMuted = false;
+  let isMuted =
+    typeof sessionStorage !== "undefined" &&
+    sessionStorage.getItem("isMuted") === "true";
   let showNav = false;
   let bgAudioEl: HTMLAudioElement | undefined;
 
@@ -96,6 +98,9 @@
 
   function toggleMute() {
     isMuted = !isMuted;
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem("isMuted", String(isMuted));
+    }
     if (bgAudioEl) {
       bgAudioEl.volume = isMuted ? 0 : 0.5;
     }
@@ -117,7 +122,7 @@
 
     // Try to play background music audio element
     if (bgAudioEl) {
-      bgAudioEl.volume = 0.5;
+      bgAudioEl.volume = isMuted ? 0 : 0.5;
       bgAudioEl.play().catch(() => {
         // Autoplay blocked - will retry on first click
       });
