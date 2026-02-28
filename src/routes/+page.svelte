@@ -14,6 +14,7 @@
     confirmCurse,
     resetCurrentCurse,
     removeCurseFromHistory,
+    loadConfigFromSupabase,
   } from "$lib/curseStore";
   import {
     maps,
@@ -115,10 +116,17 @@
   }
 
   onMount(async () => {
-    // Load curse configuration
-    const response = await fetch("/cursed_conf.json");
-    const config: CurseConfig = await response.json();
-    loadConfig(config);
+    // Try to load config from Supabase first (cross-device sync)
+    const supabaseConfig = await loadConfigFromSupabase();
+    if (supabaseConfig) {
+      // Use Supabase config — this overrides localStorage
+      curseConfig.set(supabaseConfig);
+    } else {
+      // Fallback: load from static JSON file
+      const response = await fetch("/cursed_conf.json");
+      const config: CurseConfig = await response.json();
+      loadConfig(config);
+    }
 
     // Try to play background music audio element
     if (bgAudioEl) {

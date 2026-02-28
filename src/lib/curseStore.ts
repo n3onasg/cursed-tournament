@@ -1,5 +1,18 @@
 import { writable, derived, get } from 'svelte/store';
 import type { Curse, CurseConfig, SessionHistory } from './types';
+import { createBrowserClient } from '@supabase/ssr';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
+
+// Supabase client for config sync
+let supabaseClient: ReturnType<typeof createBrowserClient> | null = null;
+
+function getSupabase() {
+    if (typeof window === 'undefined') return null;
+    if (!supabaseClient) {
+        supabaseClient = createBrowserClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY);
+    }
+    return supabaseClient;
+}
 
 // Main curse configuration store
 const storedConfig = typeof localStorage !== 'undefined'
@@ -8,10 +21,18 @@ const storedConfig = typeof localStorage !== 'undefined'
 
 export const curseConfig = writable<CurseConfig | null>(storedConfig ? JSON.parse(storedConfig) : null);
 
-// Subscribe to persist config
+// Debounce timer for Supabase saves
+let saveTimeout: ReturnType<typeof setTimeout> | null = null;
+
+// Subscribe to persist config (localStorage + Supabase)
 curseConfig.subscribe((value) => {
     if (typeof localStorage !== 'undefined' && value) {
         localStorage.setItem('curseConfig', JSON.stringify(value));
+    }
+    // Debounced save to Supabase
+    if (value && typeof window !== 'undefined') {
+        if (saveTimeout) clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => saveConfigToSupabase(value), 500);
     }
 });
 
@@ -193,4 +214,45 @@ export function removeCurseFromHistory(index: number) {
     sessionHistory.update(h => ({
         drawnCurses: h.drawnCurses.filter((_, i) => i !== index)
     }));
+}
+
+// === SUPABASE SYNC ===
+
+async function saveConfigToSupabase(config: CurseConfig) {
+    const sb = getSupabase();
+    if (!sb) return;
+
+    try {
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return;
+
+        await sb.from('user_config').upsert({
+            user_id: user.id,
+            curse_config: config,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+    } catch (e) {
+        console.warn('Failed to save config to Supabase:', e);
+    }
+}
+
+export async function loadConfigFromSupabase(): Promise<CurseConfig | null> {
+    const sb = getSupabase();
+    if (!sb) return null;
+
+    try {
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return null;
+
+        const { data, error } = await sb.from('user_config')
+            .select('curse_config')
+            .eq('user_id', user.id)
+            .single();
+
+        if (error || !data) return null;
+        return data.curse_config as CurseConfig;
+    } catch (e) {
+        console.warn('Failed to load config from Supabase:', e);
+        return null;
+    }
 }
