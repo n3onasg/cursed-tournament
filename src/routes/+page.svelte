@@ -713,11 +713,11 @@
   @keyframes pentagramFadeIn {
     from {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.7);
+      transform: translate(calc(-50% - 10px), -50%) scale(0.7);
     }
     to {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(calc(-50% - 10px), -50%) scale(1);
     }
   }
 
