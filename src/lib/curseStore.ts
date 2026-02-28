@@ -133,22 +133,9 @@ export function drawCurse(): Curse | null {
         return null;
     }
 
-    // Resurrection mechanic: add extra copies based on history length
-    // Each previously drawn curse adds another Resurrection to the pool
-    const history = get(sessionHistory);
-    const resurrectionCurse = available.find(c => c.id === 'resurrection_curse');
-    let drawPool = [...available];
-
-    if (resurrectionCurse) {
-        const extraCopies = history.drawnCurses.length; // 1 extra per drawn curse
-        for (let i = 0; i < extraCopies; i++) {
-            drawPool.push(resurrectionCurse);
-        }
-    }
-
     // Use crypto for true randomness
-    const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % drawPool.length;
-    const drawn = drawPool[randomIndex];
+    const randomIndex = crypto.getRandomValues(new Uint32Array(1))[0] % available.length;
+    const drawn = available[randomIndex];
 
     // Handle Ultimate Curse (combo)
     if (drawn.id === 'ultimate_curse') {
