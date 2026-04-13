@@ -32,6 +32,7 @@
   import CurseCarousel from "$lib/components/CurseCarousel.svelte";
   import MapCarousel from "$lib/components/MapCarousel.svelte";
   import { soundEngine } from "$lib/soundEngine";
+  import { greenScreenActive, toggleGreenScreen } from "$lib/greenScreenStore";
   import type { PageData } from "./$types";
 
   export let data: PageData;
@@ -278,10 +279,12 @@
 
 <main class="container">
   <!-- BLOOD & GORE EFFECTS -->
+  {#if !$greenScreenActive}
   <div class="bg-effects">
     <div class="blood-flash" class:active={isFlashing}></div>
     <div class="blood-mist"></div>
   </div>
+  {/if}
 
   <!-- Header -->
   <header bind:this={headerRef}>
@@ -472,6 +475,14 @@
       title={isMuted ? "Włącz muzykę" : "Wycisz muzykę"}
     >
       {isMuted ? "🔇" : "🔊"}
+    </button>
+    <button
+      class="green-screen-btn graphic-btn"
+      class:gs-active={$greenScreenActive}
+      on:click={toggleGreenScreen}
+      title={$greenScreenActive ? "Wyłącz Green Screen" : "Włącz Green Screen"}
+    >
+      🟢 {$greenScreenActive ? "GS ON" : "GS"}
     </button>
   </nav>
 
@@ -1229,5 +1240,33 @@
   .map-draw-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* === GREEN SCREEN BUTTON === */
+  .green-screen-btn {
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .green-screen-btn.gs-active {
+    background: linear-gradient(
+      180deg,
+      rgba(0, 180, 0, 0.9) 0%,
+      rgba(0, 100, 0, 0.95) 100%
+    ) !important;
+    border-color: #00ff00 !important;
+    color: #fff !important;
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+    animation: gsGlow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes gsGlow {
+    from {
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+    to {
+      box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+    }
   }
 </style>

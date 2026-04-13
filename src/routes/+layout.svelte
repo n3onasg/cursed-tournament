@@ -1,10 +1,13 @@
 <script lang="ts">
     import "../lib/styles/glitch.css";
     import VideoBackground from "$lib/components/VideoBackground.svelte";
+    import { greenScreenActive } from "$lib/greenScreenStore";
 </script>
 
-<VideoBackground />
-<div class="app-content">
+{#if !$greenScreenActive}
+    <VideoBackground />
+{/if}
+<div class="app-content" class:green-screen={$greenScreenActive}>
     <slot />
 </div>
 
@@ -18,9 +21,17 @@
         overflow-x: hidden;
     }
 
+    :global(body.green-screen-body) {
+        background: #00ff00 !important;
+    }
+
     .app-content {
         position: relative;
         z-index: 10;
         min-height: 100vh;
+    }
+
+    .app-content.green-screen {
+        background: #00ff00;
     }
 </style>
